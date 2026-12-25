@@ -5,9 +5,9 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
 
-**Aktualny etap: 5 (trening 1 na 1). Etapy 2, 3 i 4 ukończone 2026-12-25.**
+**Aktualny etap: gra 1 na 1 gotowa (etapy 2-6 i etap 8 dla 2 graczy, 2026-12-25). Następny: etap 7 (3-6 graczy). Podsumowanie: `docs/raport.md`.**
 
-**Tryb: samodzielny, W TOKU od 2026-12-25 (godz. 2:33).**
+**Tryb: pierwsza sesja samodzielna zakończona 2026-12-25. Etap 7 zacznij dopiero po nowym sygnale od Adriana.**
 
 ## Jak czytać ten plik
 
@@ -392,7 +392,9 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 - test potwierdza, że obserwacja nie zdradza cudzych kart ani kolejności talii;
 - krótki próbny trening działa i znamy jego szybkość na laptopie Adriana.
 
-### Etap 5: trening 1 na 1
+### ✅ Etap 5: trening 1 na 1
+
+**Ukończony 2026-12-25.** 3 podejścia, ok. 3 h 50 min. Model wygrywa z losowym 99,9% (95%: 99,8-100,0%) i z regułowym 71,1% (70,2-72,0%), po 10 000 partii. Cel dodatkowy też spełniony. [S]
 
 - Curriculum: coraz trudniejsi przeciwnicy, czyli bot losowy, potem regułowy, na końcu starsze wersje modelu (self-play).
 - Curriculum po kartach (najpierw prostsza talia, potem terapie) było pomysłem przy makao. Decyduje Claude: spróbować dopiero wtedy, gdy trening na pełnej talii utknie.
@@ -402,7 +404,9 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 
 **Limit:** najwyżej 4 podejścia do treningu, razem do 8 godzin. Potem bierzemy najlepszy model, zapisujemy prawdziwy wynik i idziemy dalej.
 
-### Etap 6: ocena i granie 1 na 1
+### ✅ Etap 6: ocena i granie 1 na 1
+
+**Ukończony 2026-12-25.** Wyniki są w dzienniku, `wirus.cli.play` rozegrał 79 pełnych partii z losowym i błędnym wejściem. [S] Adrian jeszcze nie grał.
 
 - Odsetek wygranych liczony z tysięcy partii.
 - Granie z modelem w terminalu.
@@ -418,7 +422,9 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 
 **Limit:** najwyżej 4 podejścia, razem do 10 godzin.
 
-### Etap 8: doradca przy stole (najpierw 2 graczy, po etapie 7 także 3-6)
+### ✅ (2 graczy) Etap 8: doradca przy stole (najpierw 2 graczy, po etapie 7 także 3-6)
+
+**Dla 2 graczy ukończony 2026-12-25**, `wirus.cli.advise`. Zapisane partie wpisane przez terminal zgadzają się z silnikiem przed każdym ruchem, odpowiedź przychodzi w ok. 8 sekund. [S] Dla 3-6 graczy śledzenie stołu działa, ale brakuje modelu (etap 7).
 
 - Wpisywanie ruchów wszystkich graczy, najlepszy ruch, szansa wygranej i statystyki.
 - Doradca zna tylko to, co widzi Adrian: cudzych kart na ręce nie da się mu podać ani podejrzeć.

@@ -24,16 +24,21 @@ Strzałka znaczy "może importować", także z pominięciem środkowych. Nigdy w
 | `engine/moves.py` | opis ruchu i lista legalnych ruchów |
 | `engine/effects.py` | co ruch robi ze stołem (bez rąk i talii) |
 | `engine/game.py` | partia, widok gracza (`PlayerView`), kopia, losowanie nieznanych kart (`sample_game`), niezmienniki |
+| `engine/tracker.py` | prawdziwa partia oczami jednego gracza, dla doradcy |
 | `bots/simple.py` | bot losowy i regułowy |
 | `bots/arena.py` | wiele partii na kilku procesach, przedział ufności, bot z nazwy |
 | `rl/actions.py` | ruch <-> numery akcji, `Decision` (wybór w kilku krokach) |
 | `rl/observation.py` | widok gracza -> wejście sieci |
+| `rl/symmetry.py` | kolory w stałej kolejności |
+| `rl/advisor.py` | ocena ruchów symulacjami, wybór polecanego ruchu |
+| `rl/parallel.py` | środowiska w kilku procesach |
 | `rl/env.py` | środowisko gymnasium z przeciwnikami w środku |
 | `rl/train.py`, `rl/plot.py` | trening z curriculum, wykres postępów |
 | `rl/model_bot.py` | sieć w numpy: bot i ocena sytuacji, eksport z sb3 |
 | `cli/text.py` | opis stołu i ruchów po polsku |
+| `cli/play.py`, `cli/advise.py` | gra z botem, doradca przy stole |
 | `cli/watch.py`, `cli/match.py` | podgląd partii, mecz na wiele partii |
-| `scripts/` | długie sprawdziany: silnik na losowych partiach, niezależna kontrola zapisu |
+| `scripts/` | długie sprawdziany: silnik na losowych partiach, niezależna kontrola zapisu, ile dają symulacje |
 
 ## Ustalenia, których pilnować
 
