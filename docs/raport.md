@@ -61,6 +61,7 @@ To opis jego stylu, nie dowód, że tak gra się najlepiej z ludźmi.
 - **Symulacje poprawiają samą sieć tylko trochę:** o ok. 0,25 punktu procentowego na decyzję (±0,21), przy 8000 symulacji. Na rozgrzanym laptopie w domyślne 8 sekund mieści się ich ok. 7000, na początku partii mniej.
 - **Im więcej osób, tym mniej dokładne liczby.** Przy 6 graczach w 8 sekund mieści się ok. 5400 symulacji. Szansa wygranej ma zwykle niepewność ok. ±3 punkty, a przy bardzo wielu możliwych ruchach nawet ±9. Różnica 2-3 punktów między ruchami nic wtedy nie znaczy.
 - Partia zapisuje się po każdej turze, do przerwanej wraca się przez `--resume`.
+- **Przy 6 osobach symulacje pomagają bardziej:** ok. 0,8 punktu procentowego na decyzję (±0,7, 134 sytuacje).
 
 ## Jak to sprawdzałem
 

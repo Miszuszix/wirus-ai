@@ -23,7 +23,7 @@ Szablon:
 ## D5. Doradca: zdanie sieci rozstrzyga, gdy symulacje nie widzą różnicy (2026-12-25, etap 8)
 
 - Decyzja: polecany ruch to nie po prostu ten z najwyższym odsetkiem wygranych. Spośród ruchów, których symulacje nie odróżniają od najlepszego (95%), wybieramy ten, który woli sieć.
-- Dlaczego: błąd symulacji bywa większy niż różnice między ruchami, więc najwyższy wynik to często przypadek. Przy 100 rozdaniach na decyzję wybór po samym wyniku przegrywał z siecią bez symulacji (9 z 26 partii, mała próba). Dokładny pomiar jest w dzienniku.
+- Dlaczego: błąd symulacji bywa większy niż różnice między ruchami, więc najwyższy wynik to często przypadek. Przy 100 rozdaniach na decyzję wybór po samym wyniku przegrywał z siecią bez symulacji (9 z 26 partii, mała próba). Dokładny pomiar jest w dzienniku. Przy 6 osobach obie metody dały podobny zysk (ok. 0,8-0,9 pkt proc. na decyzję).
 - Jak zmienić: `rank` w `src/wirus/rl/advisor.py`, model bez zmian.
 
 ## D4. Trening: ustawienia i przeciwnicy (2026-12-25, etap 5)

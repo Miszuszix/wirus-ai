@@ -36,7 +36,14 @@ Wniosek: atak na następnego to głównie sensowna taktyka, ale przeciw innym gr
 
 Doradca, 6 osób (`check_advisor.py 6 1 8 6`): 128 tur zgodnych z silnikiem, 9 cofnięć, najdłuższa odpowiedź 8,2 s, średnio 5400 symulacji. Najtrudniejsze sytuacje z 60 partii (do 150 ruchów): najdłużej 9,1 s. Przy 50 ruchach wychodzi tylko ok. 90 symulacji na ruch, czyli niepewność ok. ±9 pkt proc.
 
-Zasada D5 przy 6 osobach: pomiar w toku (`runs/tmp/decyzje6-*.txt`).
+Symulacje względem samej sieci przy 6 osobach (`measure_decisions.py --players 6`, 134 sytuacje, 5400 symulacji), zysk na decyzję w pkt proc.:
+
+| Metoda | Zysk | Inny ruch niż sieć |
+|---|---|---|
+| najwyższy wynik | +0,90 (±0,78) | 69% |
+| wynik + zdanie sieci (D5) | +0,82 (±0,71) | 11% |
+
+Zasada D5 zostaje: zysk taki sam, a rady rzadziej zależą od przypadku.
 
 Punkt wyjścia, model 1 na 1 przy większym stole (2000 partii na wynik):
 
