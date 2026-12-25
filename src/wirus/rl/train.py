@@ -66,12 +66,13 @@ def parse_args():
     parser.add_argument("--hidden", type=int, default=256, help="neuronów w warstwie")
     parser.add_argument("--eval-minutes", type=float, default=4, help="co ile ocena")
     parser.add_argument("--eval-games", type=int, default=1000)
+    parser.add_argument("--sort-colors", action="store_true", help="kolory w stałej kolejności")
     parser.add_argument("--threads", type=int, default=4)
     return parser.parse_args()
 
 
-def make_env(seed, opponents):
-    return lambda: WirusEnv(opponents=opponents, seed=seed)
+def make_env(seed, opponents, sort_colors):
+    return lambda: WirusEnv(opponents=opponents, seed=seed, sort_colors=sort_colors)
 
 
 def main():
@@ -91,7 +92,8 @@ def main():
     opponents = opponents_for(state["phase"], state["snapshots"])
     # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
     first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
-    env = DummyVecEnv([make_env(first_seed + i, opponents) for i in range(args.envs)])
+    sort_colors = args.sort_colors
+    env = DummyVecEnv([make_env(first_seed + i, opponents, sort_colors) for i in range(args.envs)])
 
     if args.resume:
         model = MaskablePPO.load(model_dir / "latest.zip", env=env, device="cpu")
@@ -138,7 +140,7 @@ def main():
         # Zapis wersji, ocena i ewentualna zmiana fazy
         steps = model.num_timesteps
         snapshot = model_dir / f"step{steps:010d}.npz"
-        export_model(model, snapshot)
+        export_model(model, snapshot, sort_colors)
         state["snapshots"].append(str(snapshot))
         # Ocena na ziarnach innych niż w treningu, co ocenę te same partie
         row = {"steps": steps, "phase": PHASES[state["phase"]]}
@@ -153,7 +155,7 @@ def main():
 
         if row["vs_rules"] > state["best"]:
             state["best"] = row["vs_rules"]
-            export_model(model, model_dir / "best.npz")
+            export_model(model, model_dir / "best.npz", sort_colors)
         if state["phase"] in NEXT_PHASE_AT:
             column, threshold = NEXT_PHASE_AT[state["phase"]]
             if row[column] >= threshold:

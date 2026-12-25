@@ -21,6 +21,7 @@ from wirus.engine.moves import (
     DISCARD, DRAW, PLAY_EPIDEMIC, PLAY_ERROR, PLAY_GLOVE, PLAY_ORGAN, PLAY_THIEF,
     PLAY_TRANSPLANT, PLAY_VACCINE, PLAY_VIRUS,
 )  # fmt: skip
+from wirus.rl.symmetry import color_order, recolor_move, recolor_view
 
 # Miejsce na stole: gracz (6) razy kolor organu (5)
 NUM_SLOTS = MAX_PLAYERS * NUM_COLORS
@@ -115,12 +116,20 @@ class Decision:
 
     options() to legalne akcje w tym kroku. choose(akcja) zawęża listę ruchów.
     Gdy zostaje jeden ruch, move przestaje być None i decyzja jest gotowa.
+
+    sort_colors=True pokazuje sieci kolory w stałej kolejności (symmetry.py).
+    Wynik w move ma zawsze prawdziwe kolory.
     """
 
-    def __init__(self, view, moves=None):
-        self.view = view
+    def __init__(self, view, moves=None, sort_colors=False):
         moves = view.legal_moves() if moves is None else moves
-        self.candidates = [(move_path(move, view), move) for move in moves]
+        if sort_colors:
+            order = color_order(view)
+            view = recolor_view(view, order)
+            self.candidates = [(move_path(recolor_move(move, order), view), move) for move in moves]
+        else:
+            self.candidates = [(move_path(move, view), move) for move in moves]
+        self.view = view  # to widzi sieć
         self.chosen = ()  # wybrane dotąd akcje
         self.move = moves[0] if len(moves) == 1 else None
 

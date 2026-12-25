@@ -17,6 +17,8 @@ class NumpyNet:
         data = np.load(path)
         self.policy = self._read_layers(data, "policy")
         self.value = self._read_layers(data, "value")
+        # Czy sieć uczyła się z kolorami w stałej kolejności (symmetry.py)
+        self.sort_colors = "sort_colors" in data and bool(data["sort_colors"])
 
     @staticmethod
     def _read_layers(data, name):
@@ -42,7 +44,7 @@ class NumpyNet:
         return self._run(self.value, observations)[..., 0]
 
 
-def export_model(model, path):
+def export_model(model, path, sort_colors=False):
     """Zapisuje sieć z MaskablePPO do pliku .npz."""
     policy = model.policy
     arrays = {}
@@ -55,7 +57,7 @@ def export_model(model, path):
         for number, module in enumerate(linear):
             arrays[f"{name}_w{number}"] = module.weight.detach().cpu().numpy().copy()
             arrays[f"{name}_b{number}"] = module.bias.detach().cpu().numpy().copy()
-    np.savez(path, **arrays)
+    np.savez(path, sort_colors=sort_colors, **arrays)
 
 
 class ModelBot:
@@ -73,7 +75,7 @@ class ModelBot:
         self.sample = sample
 
     def choose(self, view, moves):
-        decision = Decision(view, moves)
+        decision = Decision(view, moves, self.net.sort_colors)
         while decision.move is None:
             options = decision.options()
             if len(options) == 1:

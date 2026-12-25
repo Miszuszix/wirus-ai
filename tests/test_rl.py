@@ -1,5 +1,6 @@
 """Akcje, obserwacja i środowisko. Bez torcha, żeby testy były szybkie."""
 
+import copy
 import random
 
 import numpy as np
@@ -7,33 +8,37 @@ import pytest
 from helpers import B, G, R, W, Y, body, make_game, organ_card, vac, vir
 
 from wirus.engine.cards import CARD_COUNTS, EPIDEMIC, TRANSPLANT
+from wirus.engine.effects import apply_to_bodies, copy_bodies
 from wirus.engine.game import Game, sample_game
+from wirus.engine.moves import DRAW, Move
 from wirus.rl.actions import NUM_ACTIONS, Decision, move_path
 from wirus.rl.env import WirusEnv
 from wirus.rl.observation import OBSERVATION_SIZE, encode
+from wirus.rl.symmetry import color_order, recolor_view
 
 
-def all_moves_through_actions(view, chosen=()):
+def all_moves_through_actions(view, chosen=(), sort_colors=False):
     """Wszystkie ruchy osiągalne przez kolejne akcje z maski."""
-    decision = Decision(view)
+    decision = Decision(view, None, sort_colors)
     for action in chosen:
         decision.choose(action)
     if decision.move is not None:
         return [decision.move]
     moves = []
     for action in decision.options():
-        moves += all_moves_through_actions(view, chosen + (action,))
+        moves += all_moves_through_actions(view, chosen + (action,), sort_colors)
     return moves
 
 
+@pytest.mark.parametrize("sort_colors", [False, True])
 @pytest.mark.parametrize("num_players, switch", [(2, False), (2, True), (3, False), (6, True)])
-def test_mask_is_exactly_the_legal_moves(num_players, switch):
+def test_mask_is_exactly_the_legal_moves(num_players, switch, sort_colors):
     rng = random.Random(num_players)
     for _ in range(4):
         game = Game(num_players, rng, organ_on_opponent=switch)
         while game.winner is None and game.turns < 150:
             legal = game.legal_moves()
-            reached = all_moves_through_actions(game.view(game.current))
+            reached = all_moves_through_actions(game.view(game.current), (), sort_colors)
             assert len(reached) == len(set(reached))  # jedna droga do każdego ruchu
             assert set(reached) == set(legal)
             game.play(rng.choice(legal))
@@ -135,6 +140,41 @@ def test_env_rejects_illegal_action():
     illegal = int(np.flatnonzero(~env.action_masks())[0])
     with pytest.raises(ValueError):
         env.step(illegal)
+
+
+def table_after(view, move):
+    """Stół i ręka po ruchu, zapisane tak, jak widzi je sieć z sortowaniem kolorów."""
+    after = copy.copy(view)
+    after.bodies = copy_bodies(view.bodies)
+    apply_to_bodies(after.bodies, view.player, move)
+    after.hand = list(view.hand)
+    for card in move.cards:
+        after.hand.remove(card)
+    order = color_order(after)
+    return encode(Decision(recolor_view(after, order), [Move(DRAW, ())]))
+
+
+def test_sorted_colors_hide_color_names():
+    # Losowa zamiana nazw kolorów nie zmienia tego, co widzi sieć, a wybrana
+    # akcja oznacza ten sam ruch, tylko w innych kolorach.
+    rng = random.Random(4)
+    for _ in range(20):
+        game = Game(rng.choice([2, 3]), rng)
+        while game.winner is None and game.turns < 60:
+            view = game.view(game.current)
+            order = [0, 1, 2, 3]
+            rng.shuffle(order)
+            order.append(4)
+            renamed = recolor_view(view, order)
+            one, two = Decision(view, None, True), Decision(renamed, None, True)
+            assert np.array_equal(encode(one), encode(two))
+            assert one.options() == two.options()
+            for (path1, move1), (path2, move2) in zip(
+                sorted(one.candidates), sorted(two.candidates), strict=True
+            ):
+                assert path1 == path2
+                assert np.array_equal(table_after(view, move1), table_after(renamed, move2))
+            game.play(rng.choice(game.legal_moves()))
 
 
 def test_all_counts_positive():

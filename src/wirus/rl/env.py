@@ -21,8 +21,9 @@ MAX_TURNS = 400
 class WirusEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, opponents=(("random", 1.0),), num_players=2, seed=0):
+    def __init__(self, opponents=(("random", 1.0),), num_players=2, seed=0, sort_colors=False):
         """opponents: pary (nazwa bota, waga losowania)."""
+        self.sort_colors = sort_colors
         self.observation_space = gym.spaces.Box(0.0, 3.0, (OBSERVATION_SIZE,), np.float32)
         self.action_space = gym.spaces.Discrete(NUM_ACTIONS)
         self.num_players = num_players
@@ -68,7 +69,7 @@ class WirusEnv(gym.Env):
             view = game.view(game.current)
             moves = view.legal_moves()
             if game.current == self.agent:
-                self.decision = Decision(view, moves)
+                self.decision = Decision(view, moves, self.sort_colors)
                 if self.decision.move is None:
                     return
                 move = self.decision.move  # jedyny legalny ruch
@@ -92,7 +93,7 @@ class WirusEnv(gym.Env):
             # Partia skończona: obserwacja nie jest już do niczego używana.
             return np.zeros(OBSERVATION_SIZE, np.float32), reward, True, False, {}
         if self.game.turns >= MAX_TURNS:
-            self.decision = Decision(self.game.view(self.agent))
+            self.decision = Decision(self.game.view(self.agent), None, self.sort_colors)
             return encode(self.decision), 0.0, False, True, {}
         return encode(self.decision), 0.0, False, False, {}
 
