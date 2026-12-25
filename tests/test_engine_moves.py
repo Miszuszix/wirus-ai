@@ -243,6 +243,15 @@ def test_epidemic_always_moves_maximum():
     assert epidemic_targets(game) == {frozenset({(R, 1, R), (G, 1, W)})}
 
 
+def test_epidemic_never_targets_own_organs():
+    # Mój sterylny czerwony nie jest celem, choć wirus by na niego pasował.
+    mine = body(R=(), G=(vir(W),))
+    game = make_game([list(mine), body(B=())], [[EPIDEMIC], FILL])
+    assert epidemic_targets(game) == {frozenset({(G, 1, B)})}
+    game = make_game([list(mine), body()], [[EPIDEMIC], FILL])
+    assert moves_of(game, PLAY_EPIDEMIC) == []
+
+
 def test_epidemic_can_win():
     mine = body(R=(vir(R),), G=(), B=(), Y=())
     game = make_game([mine, body(R=())], [[EPIDEMIC], FILL])
@@ -266,6 +275,12 @@ def test_glove_makes_others_only_draw():
         assert len(game.hands[player]) == 3
     assert game.current == 0
     assert moves_of(game, DRAW) == []
+
+
+def test_glove_needs_any_other_player_with_cards():
+    # Następny gracz ma pustą rękę, ale kolejny ma karty.
+    game = make_game([body(), body(), body()], [[GLOVE], [], [vir(B)]])
+    assert len(moves_of(game, PLAY_GLOVE)) == 1
 
 
 # --- Błąd lekarski ---

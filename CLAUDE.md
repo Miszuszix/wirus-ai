@@ -5,7 +5,7 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
 
-**Aktualny etap: 1 ukończony (2026-12-25). Następny: etap 2 (silnik). Logiki gry jeszcze nie ma.**
+**Aktualny etap: 5 (trening 1 na 1). Etapy 2, 3 i 4 ukończone 2026-12-25.**
 
 **Tryb: samodzielny, W TOKU od 2026-12-25 (godz. 2:33).**
 
@@ -351,7 +351,9 @@ wirus-ai/
 
 **Gotowe, gdy** Adrian zaakceptuje strukturę, a `uv run pytest` się uruchamia.
 
-### Etap 2: silnik gry 1 na 1 (tu zaczyna się kod)
+### ✅ Etap 2: silnik gry 1 na 1 (tu zaczyna się kod)
+
+**Ukończony 2026-12-25.** Cała lista przypadków ma testy, 10 000 losowych partii bez błędu, osobny przegląd porównał ruchy z naiwną wersją zasad na 150 000 stanów bez rozbieżności. Znaleziony w przeglądzie błąd w `sample_game` (wiedza o stosie) naprawiony. [S]
 
 - Karty, rozdanie, tura, efekty wszystkich kart, wygrana.
 - Lista wszystkich legalnych ruchów w danej sytuacji.
@@ -364,7 +366,9 @@ wirus-ai/
 
 Silnik trzyma graczy jako listę i zna zasady dla 2-6 osób, ale w tym etapie najważniejsze jest 1 na 1.
 
-### Etap 3: boty bez uczenia i podgląd
+### ✅ Etap 3: boty bez uczenia i podgląd
+
+**Ukończony 2026-12-25.** Regułowy wygrywa z losowym 99,6% (95%: 99,4-99,7%, 5000 partii). Zapis 260 partii sprawdzony ruch po ruchu niezależnym skryptem `scripts/check_watch_log.py`. [S] Adrian jeszcze nie oglądał podglądu.
 
 - Bot losowy: tysiące partii, żeby sprawdzić, że nic się nie wywala, zawsze jest 68 kart, a partie się kończą.
 - Bot regułowy z ręcznie pisanymi regułami: przeciwnik i punkt odniesienia dla PPO.
@@ -376,7 +380,9 @@ Silnik trzyma graczy jako listę i zna zasady dla 2-6 osób, ale w tym etapie na
 
 Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale trafia do `docs/raport.md` jako rzecz do sprawdzenia.
 
-### Etap 4: środowisko dla PPO
+### ✅ Etap 4: środowisko dla PPO
+
+**Ukończony 2026-12-25.** Oba testy przechodzą, trening robi ok. 3000 kroków na sekundę. [S]
 
 - Zaprojektowanie i zakodowanie stanu, akcji, maski i nagrody.
 - Od razu z zarezerwowanymi miejscami (patrz "Ustalenia techniczne").

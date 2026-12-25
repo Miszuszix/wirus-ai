@@ -23,7 +23,7 @@ class PlayerView:
 
     def __init__(
         self, player, bodies, hand, hand_sizes, deck_size, discard_size,
-        known_discards, organ_on_opponent=False,
+        known_discards, public_discards, organ_on_opponent=False,
     ):  # fmt: skip
         self.player = player  # numer gracza, który patrzy
         self.bodies = bodies
@@ -33,6 +33,8 @@ class PlayerView:
         self.discard_size = discard_size
         # Ile kart każdego rodzaju na pewno leży na stosie odrzuconych
         self.known_discards = known_discards
+        # Ta część powyższej wiedzy, którą mają wszyscy przy stole
+        self.public_discards = public_discards
         self.organ_on_opponent = organ_on_opponent
 
     @property
@@ -83,6 +85,8 @@ class Game:
         self.discard = []
         # Co każdy gracz wie o stosie odrzuconych: liczba kart każdego rodzaju
         self.known_discards = [[0] * NUM_CARD_TYPES for _ in range(num_players)]
+        # Karty na stosie, które widzieli wszyscy
+        self.public_discards = [0] * NUM_CARD_TYPES
         for player in range(num_players):
             self._draw_up(player)
         self.current = self.rng.randrange(num_players)
@@ -103,6 +107,7 @@ class Game:
             deck_size=len(self.deck),
             discard_size=len(self.discard),
             known_discards=self.known_discards[player],
+            public_discards=self.public_discards,
             organ_on_opponent=self.organ_on_opponent,
         )
 
@@ -153,6 +158,7 @@ class Game:
     def _discard_visible(self, cards):
         for card in cards:
             self.discard.append(card)
+            self.public_discards[card] += 1
             for known in self.known_discards:
                 known[card] += 1
 
@@ -177,9 +183,8 @@ class Game:
         self.discard = []
         self.rng.shuffle(self.deck)
         # Znane odrzucone karty wróciły do talii, więc wiedza o stosie znika.
-        for known in self.known_discards:
-            for card in range(NUM_CARD_TYPES):
-                known[card] = 0
+        self.known_discards = [[0] * NUM_CARD_TYPES for _ in range(self.num_players)]
+        self.public_discards = [0] * NUM_CARD_TYPES
 
     def copy(self, rng=None):
         """Niezależna kopia partii (np. do sprawdzania ruchów w przód)."""
@@ -194,6 +199,7 @@ class Game:
         new.deck = list(self.deck)
         new.discard = list(self.discard)
         new.known_discards = [list(known) for known in self.known_discards]
+        new.public_discards = list(self.public_discards)
         new.current = self.current
         new.winner = self.winner
         new.turns = self.turns
@@ -228,12 +234,20 @@ def sample_game(view, rng):
             unknown = unknown[size:]
     game.deck = unknown[: view.deck_size]
     game.discard = unknown[view.deck_size :]
+    hidden = list(game.discard)  # zakryte odrzucenia, których patrzący nie zna
     for card, count in enumerate(view.known_discards):
         game.discard.extend([card] * count)
     if len(game.deck) != view.deck_size or len(game.discard) != view.discard_size:
         raise ValueError("Liczby kart w talii, na stosie i na rękach się nie zgadzają")
-    # W symulacji każdy wie o stosie tyle, ile patrzący gracz.
-    game.known_discards = [list(view.known_discards) for _ in range(view.num_players)]
+    # Każdy zna karty, które widzieli wszyscy. Prywatna wiedza patrzącego
+    # (co sam odrzucił) zostaje tylko jego.
+    game.public_discards = list(view.public_discards)
+    game.known_discards = [list(view.public_discards) for _ in range(view.num_players)]
+    game.known_discards[view.player] = list(view.known_discards)
+    if view.num_players == 2:
+        # Przy 2 graczach wszystko, czego ja nie znam, odrzucił przeciwnik.
+        for card in hidden:
+            game.known_discards[1 - view.player][card] += 1
     game.current = view.player
     game.winner = None
     game.turns = 0
@@ -265,5 +279,6 @@ def check_invariants(game):
     for player in range(game.num_players):
         for card in range(NUM_CARD_TYPES):
             assert game.known_discards[player][card] <= game.discard.count(card)
+            assert game.public_discards[card] <= game.known_discards[player][card]
     if game.winner is None:
         assert game.legal_moves(), "gracz na ruchu musi mieć legalny ruch"

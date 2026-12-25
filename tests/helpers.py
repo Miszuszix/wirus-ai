@@ -42,6 +42,7 @@ def make_game(bodies, hands, current=0, organ_on_opponent=False, seed=0):
     game.deck = deck
     game.discard = []
     game.known_discards = [[0] * 20 for _ in bodies]
+    game.public_discards = [0] * 20
     game.current = current
     check_invariants(game)
     return game

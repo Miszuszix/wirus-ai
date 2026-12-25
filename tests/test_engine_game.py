@@ -180,3 +180,58 @@ def test_sample_game_does_not_peek():
     game = make_game([body(), body()], [[vir(R), vir(G), vir(B)], [vac(G)] * 3])
     hands = {tuple(sample_game(game.view(0), random.Random(s)).hands[1]) for s in range(50)}
     assert len(hands) > 30
+
+
+def test_sample_game_gives_opponent_only_his_own_knowledge():
+    # Gracz 0 odrzucił zakryte wirusa zielonego, gracz 1 organ czerwony,
+    # a zniszczenie organu (2 wirusy i organ) widzieli wszyscy.
+    hands = [[vir(G), vir(R), vir(B)], [organ_card(R)] * 3]
+    game = make_game([body(), body(R=(vir(R),))], hands)
+    game.play(Move(PLAY_VIRUS, (vir(R),), ((1, R),)))
+    game.play(Move(DISCARD, (organ_card(R),)))
+    game.play(Move(DISCARD, (vir(G),)))
+    game.play(Move(DISCARD, (organ_card(R),)))
+    sampled = sample_game(game.view(0), random.Random(1))
+    check_invariants(sampled)
+    assert sampled.view(0).known_discards == game.view(0).known_discards
+    known = sampled.view(1).known_discards
+    assert known[vir(G)] == sampled.discard.count(vir(G)) - 1  # mojej karty nie zna
+    # Przy 2 graczach wszystko, czego ja nie znam na stosie, odrzucił on sam.
+    assert sum(known) == len(sampled.discard) - 1
+
+
+def test_sample_game_with_three_players_gives_public_knowledge():
+    hands = [[vir(G), vir(R), vir(B)], [vac(G)] * 3, [vac(B)] * 3]
+    game = make_game([body(), body(R=(vir(R),)), body()], hands)
+    game.play(Move(PLAY_VIRUS, (vir(R),), ((1, R),)))
+    game.play(Move(DISCARD, (vac(G),)))
+    game.play(Move(DISCARD, (vac(B),)))
+    sampled = sample_game(game.view(0), random.Random(1))
+    assert sum(sampled.view(1).known_discards) == 3
+    assert sum(sampled.view(2).known_discards) == 3
+
+
+@pytest.mark.parametrize("switch", [True, False])
+def test_sample_game_and_copy_keep_switch(switch):
+    game = Game(2, random.Random(1), organ_on_opponent=switch)
+    assert sample_game(game.view(game.current), random.Random(1)).organ_on_opponent is switch
+    assert game.copy().organ_on_opponent is switch
+
+
+def test_copy_has_its_own_knowledge():
+    game = make_game([body(), body()], [[vir(R), vir(G), vir(B)], [vac(Y)] * 3])
+    clone = game.copy()
+    clone.play(Move(DISCARD, (vir(R),)))
+    assert sum(game.view(0).known_discards) == 0
+    assert sum(clone.view(0).known_discards) == 1
+
+
+def test_reshuffle_really_shuffles():
+    game = make_game([body(), body()], [[vir(R), vir(G), vir(B)], [organ_card(R)] * 3])
+    order = sorted(game.deck)
+    game.deck = []
+    game.discard = list(order)
+    game.play(Move(DISCARD, (vir(R),)))
+    assert len(game.deck) > 50
+    assert game.deck != sorted(game.deck)
+    assert game.deck != sorted(game.deck, reverse=True)
