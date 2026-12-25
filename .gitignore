@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Zapisane modele, logi i wykresy
+/models/
+/runs/
+
+# Pamięć podręczna narzędzi
+.pytest_cache/
+.ruff_cache/

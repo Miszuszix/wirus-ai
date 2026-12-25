@@ -1,7 +1,7 @@
 [project]
 name = "wirus-ai"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI uczące się grać w grę karcianą Wirus! metodą PPO"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -24,3 +24,14 @@ explicit = true
 dev = [
     "pytest>=9.2.0",
 ]
+
+# Dzięki temu "import wirus" działa w testach i skryptach (kod leży w src/).
+[build-system]
+requires = ["uv_build>=0.11.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "wirus"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
