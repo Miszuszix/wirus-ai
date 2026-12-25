@@ -12,7 +12,11 @@ MAX_TURNS = 2000
 
 
 def make_bot(name, rng):
-    """Tworzy bota z nazwy: "random", "rules" albo ścieżka do modelu .npz."""
+    """Tworzy bota z nazwy: "random", "rules" albo ścieżka do modelu .npz.
+
+    Dopisek "sample:" przed ścieżką daje model, który losuje akcje zgodnie
+    z prawdopodobieństwami sieci (używane w self-play).
+    """
     if name == "random":
         return RandomBot(rng)
     if name == "rules":
@@ -20,6 +24,8 @@ def make_bot(name, rng):
     # Import dopiero tutaj, żeby proste boty nie potrzebowały numpy.
     from wirus.rl.model_bot import ModelBot
 
+    if name.startswith("sample:"):
+        return ModelBot(name.removeprefix("sample:"), rng, sample=True)
     return ModelBot(name, rng)
 
 

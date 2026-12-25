@@ -1,0 +1,174 @@
+"""Trening MaskablePPO 1 na 1 z coraz trudniejszymi przeciwnikami.
+
+Curriculum:
+    1. bot losowy, aż model wygrywa z nim zdecydowaną większość partii,
+    2. bot regułowy (z domieszką losowego), aż model gra z nim jak równy,
+    3. self-play: starsze wersje modelu plus bot regułowy.
+
+Użycie:
+    uv run python -m wirus.rl.train --name etap5-a --minutes 60
+    uv run python -m wirus.rl.train --name etap5-a --minutes 60 --resume
+
+Wyniki: models/<name>/ (checkpointy, latest.zip, best.npz)
+        runs/<name>/progress.csv i progress.png
+"""
+
+import argparse
+import csv
+import json
+import time
+from pathlib import Path
+
+import torch
+from sb3_contrib import MaskablePPO
+from stable_baselines3.common.vec_env import DummyVecEnv
+
+from wirus.bots.arena import play_match
+from wirus.rl.env import WirusEnv
+from wirus.rl.model_bot import export_model
+from wirus.rl.plot import plot_progress
+
+PHASES = ("losowy", "regułowy", "self-play")
+# Próg wygranych w szybkiej ocenie, po którym zaczyna się następna faza
+NEXT_PHASE_AT = {0: ("vs_random", 0.90), 1: ("vs_rules", 0.45)}
+POOL_SIZE = 12  # ile starszych wersji trzymamy w puli self-play
+
+FIELDS = ["steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance"]
+
+
+def opponents_for(phase, snapshots):
+    """Pula przeciwników w danej fazie: pary (bot, waga)."""
+    if phase == 0:
+        return [("random", 1.0)]
+    if phase == 1:
+        return [("rules", 0.9), ("random", 0.1)]
+    pool = snapshots[-POOL_SIZE:]
+    # Najnowsza wersja gra najczęściej, starsze pilnują, żeby model nie
+    # zapomniał, jak z nimi wygrywać. Bot regułowy zostaje jako stały punkt.
+    weights = [("rules", 0.30), (f"sample:{pool[-1]}", 0.35)]
+    weights += [(f"sample:{path}", 0.35 / len(pool)) for path in pool]
+    return weights
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Trening MaskablePPO 1 na 1")
+    parser.add_argument("--name", required=True, help="nazwa podejścia, np. etap5-a")
+    parser.add_argument("--minutes", type=float, default=60, help="ile trenować")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--resume", action="store_true", help="wznów z latest.zip")
+    parser.add_argument("--envs", type=int, default=16)
+    parser.add_argument("--steps", type=int, default=1024, help="kroków na środowisko w rundzie")
+    parser.add_argument("--batch", type=int, default=1024)
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--lr", type=float, default=3e-4)
+    parser.add_argument("--entropy", type=float, default=0.01)
+    parser.add_argument("--gamma", type=float, default=0.998)
+    parser.add_argument("--hidden", type=int, default=256, help="neuronów w warstwie")
+    parser.add_argument("--eval-minutes", type=float, default=4, help="co ile ocena")
+    parser.add_argument("--eval-games", type=int, default=1000)
+    parser.add_argument("--threads", type=int, default=4)
+    return parser.parse_args()
+
+
+def make_env(seed, opponents):
+    return lambda: WirusEnv(opponents=opponents, seed=seed)
+
+
+def main():
+    args = parse_args()
+    torch.set_num_threads(args.threads)
+    model_dir = Path("models") / args.name
+    run_dir = Path("runs") / args.name
+    if (model_dir / "latest.zip").exists() and not args.resume:
+        raise SystemExit(f"{model_dir} już istnieje. Użyj --resume albo innej nazwy.")
+    model_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    state = {"phase": 0, "snapshots": [], "minutes": 0.0, "best": -1.0}
+    if args.resume:
+        state = json.loads((model_dir / "state.json").read_text())
+
+    opponents = opponents_for(state["phase"], state["snapshots"])
+    # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
+    first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
+    env = DummyVecEnv([make_env(first_seed + i, opponents) for i in range(args.envs)])
+
+    if args.resume:
+        model = MaskablePPO.load(model_dir / "latest.zip", env=env, device="cpu")
+        # Zapis pamięta stare ustawienia, a przy wznowieniu można je zmienić.
+        model.ent_coef = args.entropy
+        model.learning_rate = args.lr
+        model.lr_schedule = lambda _: args.lr
+    else:
+        layers = [args.hidden, args.hidden]
+        model = MaskablePPO(
+            "MlpPolicy",
+            env,
+            learning_rate=args.lr,
+            n_steps=args.steps,
+            batch_size=args.batch,
+            n_epochs=args.epochs,
+            gamma=args.gamma,
+            gae_lambda=0.95,
+            ent_coef=args.entropy,
+            policy_kwargs={
+                "net_arch": {"pi": layers, "vf": layers},
+                "activation_fn": torch.nn.ReLU,
+            },
+            seed=args.seed,
+            device="cpu",
+        )
+        (run_dir / "settings.json").write_text(json.dumps(vars(args), indent=2))
+
+    csv_path = run_dir / "progress.csv"
+    if not csv_path.exists():
+        with open(csv_path, "w", newline="") as file:
+            csv.writer(file).writerow(FIELDS)
+
+    minutes_before = state["minutes"]
+    start = time.time()
+    while (time.time() - start) / 60 < args.minutes:
+        # Trening w kawałkach po ok. eval_minutes
+        chunk_start = time.time()
+        steps_before = model.num_timesteps
+        while (time.time() - chunk_start) / 60 < args.eval_minutes:
+            model.learn(args.steps * args.envs, reset_num_timesteps=False)
+        speed = (model.num_timesteps - steps_before) / (time.time() - chunk_start)
+
+        # Zapis wersji, ocena i ewentualna zmiana fazy
+        steps = model.num_timesteps
+        snapshot = model_dir / f"step{steps:010d}.npz"
+        export_model(model, snapshot)
+        state["snapshots"].append(str(snapshot))
+        # Ocena na ziarnach innych niż w treningu, co ocenę te same partie
+        row = {"steps": steps, "phase": PHASES[state["phase"]]}
+        for column, bot in (("vs_random", "random"), ("vs_rules", "rules")):
+            wins, _ = play_match([str(snapshot), bot], args.eval_games, seed=500_000, processes=2)
+            row[column] = wins[0] / args.eval_games
+        logged = model.logger.name_to_value
+        row["entropy"] = round(-float(logged.get("train/entropy_loss", 0.0)), 3)
+        row["explained_variance"] = round(float(logged.get("train/explained_variance", 0.0)), 3)
+        state["minutes"] = minutes_before + (time.time() - start) / 60
+        row["minutes"] = round(state["minutes"], 1)
+
+        if row["vs_rules"] > state["best"]:
+            state["best"] = row["vs_rules"]
+            export_model(model, model_dir / "best.npz")
+        if state["phase"] in NEXT_PHASE_AT:
+            column, threshold = NEXT_PHASE_AT[state["phase"]]
+            if row[column] >= threshold:
+                state["phase"] += 1
+        env.env_method("set_opponents", opponents_for(state["phase"], state["snapshots"]))
+
+        # Najpierw plik tymczasowy, żeby przerwanie nie zepsuło ostatniego zapisu
+        model.save(model_dir / "latest_tmp.zip")
+        (model_dir / "latest_tmp.zip").replace(model_dir / "latest.zip")
+        (model_dir / "state.json").write_text(json.dumps(state, indent=1))
+        with open(csv_path, "a", newline="") as file:
+            csv.DictWriter(file, FIELDS).writerow(row)
+        plot_progress(csv_path, run_dir / "progress.png")
+        print(row, f"kroków/s: {speed:.0f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

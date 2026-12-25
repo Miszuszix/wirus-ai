@@ -1,0 +1,48 @@
+"""Wykres postępów uczenia z pliku progress.csv.
+
+Użycie: uv run python -m wirus.rl.plot runs/<nazwa>/progress.csv
+"""
+
+import csv
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # rysowanie do pliku, bez okna
+import matplotlib.pyplot as plt  # noqa: E402
+
+
+def plot_progress(csv_path, png_path):
+    with open(csv_path, newline="") as file:
+        rows = list(csv.DictReader(file))
+    if not rows:
+        return
+    steps = [int(row["steps"]) / 1e6 for row in rows]
+
+    figure, axis = plt.subplots(figsize=(9, 5))
+    axis.plot(steps, [100 * float(r["vs_random"]) for r in rows], label="z botem losowym")
+    axis.plot(steps, [100 * float(r["vs_rules"]) for r in rows], label="z botem regułowym")
+    axis.axhline(50, color="gray", linewidth=1, linestyle="--", label="równa gra (50%)")
+
+    # Pionowa kreska tam, gdzie zmieniła się faza curriculum
+    for before, now, step in zip(rows, rows[1:], steps[1:]):
+        if before["phase"] != now["phase"]:
+            axis.axvline(step, color="lightgray", linewidth=1)
+            axis.text(step, 2, " " + now["phase"], color="gray")
+
+    axis.set_ylim(0, 100)
+    axis.set_xlabel("kroki treningu (miliony)")
+    axis.set_ylabel("wygrane partie (%)")
+    axis.set_title("Postępy uczenia, gra 1 na 1")
+    axis.legend(loc="lower right")
+    axis.grid(alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(png_path, dpi=120)
+    plt.close(figure)
+
+
+if __name__ == "__main__":
+    source = Path(sys.argv[1])
+    plot_progress(source, source.with_name("progress.png"))
+    print(source.with_name("progress.png"))

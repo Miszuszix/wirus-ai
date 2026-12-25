@@ -1,0 +1,89 @@
+"""Bot, który gra wytrenowaną siecią. Liczy w numpy, bez torcha.
+
+Plik .npz zawiera same macierze sieci (robi go export_model). Numpy dla
+jednej sytuacji jest dużo szybsze niż torch, a sieć jest ta sama.
+"""
+
+import numpy as np
+
+from wirus.rl.actions import Decision
+from wirus.rl.observation import encode
+
+
+class NumpyNet:
+    """Dwie małe sieci: polityka (oceny akcji) i wartość (kto wygrywa)."""
+
+    def __init__(self, path):
+        data = np.load(path)
+        self.policy = self._read_layers(data, "policy")
+        self.value = self._read_layers(data, "value")
+
+    @staticmethod
+    def _read_layers(data, name):
+        layers = []
+        while f"{name}_w{len(layers)}" in data:
+            number = len(layers)
+            # Transpozycja, żeby liczyć wejście @ macierz, także dla wielu wejść naraz
+            weights = np.ascontiguousarray(data[f"{name}_w{number}"].T)
+            layers.append((weights, data[f"{name}_b{number}"]))
+        return layers
+
+    @staticmethod
+    def _run(layers, x):
+        for weights, bias in layers[:-1]:
+            x = np.maximum(x @ weights + bias, 0.0)  # ReLU
+        weights, bias = layers[-1]
+        return x @ weights + bias
+
+    def logits(self, observations):
+        return self._run(self.policy, observations)
+
+    def values(self, observations):
+        return self._run(self.value, observations)[..., 0]
+
+
+def export_model(model, path):
+    """Zapisuje sieć z MaskablePPO do pliku .npz."""
+    policy = model.policy
+    arrays = {}
+    parts = {
+        "policy": [*policy.mlp_extractor.policy_net, policy.action_net],
+        "value": [*policy.mlp_extractor.value_net, policy.value_net],
+    }
+    for name, modules in parts.items():
+        linear = [module for module in modules if hasattr(module, "weight")]
+        for number, module in enumerate(linear):
+            arrays[f"{name}_w{number}"] = module.weight.detach().cpu().numpy().copy()
+            arrays[f"{name}_b{number}"] = module.bias.detach().cpu().numpy().copy()
+    np.savez(path, **arrays)
+
+
+class ModelBot:
+    """Domyślnie gra najlepiej ocenianą akcję.
+
+    sample=True losuje akcję zgodnie z prawdopodobieństwami sieci. Tak grają
+    starsze wersje w self-play, żeby nie powtarzały w kółko tego samego.
+    """
+
+    name = "model"
+
+    def __init__(self, path, rng, sample=False):
+        self.net = NumpyNet(path)
+        self.rng = rng
+        self.sample = sample
+
+    def choose(self, view, moves):
+        decision = Decision(view, moves)
+        while decision.move is None:
+            options = decision.options()
+            if len(options) == 1:
+                decision.choose(options[0])
+                continue
+            scores = self.net.logits(encode(decision))[options]
+            if self.sample:
+                weights = np.exp(scores - scores.max())
+                action = self.rng.choices(options, weights.tolist())[0]
+            else:
+                action = options[int(scores.argmax())]
+            decision.choose(action)
+        return decision.move
