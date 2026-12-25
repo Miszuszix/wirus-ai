@@ -4,13 +4,39 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- **Etap 7 w toku** (start na sygnał Adriana 2026-12-25 ok. 13:45). Limit etapu: 4 podejścia, 10 godzin treningu.
-- Gotowe: losowa liczba graczy w środowisku, `train.py --big-tables`, `scripts/evaluate_tables.py`, `scripts/check_advisor.py`, `play --players N`.
-- W tle: `etap7-a` (podejście 1), start 15:20, 150 minut, limit 165. Log: `runs/etap7-a/log.txt`.
-- Następny krok: wybrać najlepszy z ostatnich zapisów (`scripts/evaluate_tables.py`), porównać 1 na 1 z `najlepszy.npz`, potem doradca dla 3-6 osób.
-- Najlepszy model 1 na 1: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz`. Tylko on jest w gicie.
+- **Etapy 7 i 8 ukończone** (2026-12-25). Cały plan z CLAUDE.md jest zrobiony.
+- Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
+- Możliwy następny krok, tylko na życzenie Adriana: drugie podejście do treningu 3-6 osób. Zostały 3 podejścia i ok. 7 godzin limitu. Co poprawić: patrz "Kogo atakuje model" niżej.
 
 ## Etap 7
+
+Wynik końcowy, `najlepszy-3-6.npz`, jeden model przeciw reszcie stołu (10 000 partii na wynik, świeże ziarna, w nawiasie 95%):
+
+| Graczy | Z losowymi | Z regułowymi | Ze starym modelem 1 na 1 | Równa gra |
+|---|---|---|---|---|
+| 3 | 99,1% (98,9-99,3) | 46,0% (45,0-47,0) | 44,1% (43,1-45,1) | 33,3% |
+| 4 | 98,3% (98,0-98,5) | 38,4% (37,4-39,3) | 38,9% (38,0-39,9) | 25,0% |
+| 5 | 97,7% (97,3-97,9) | 32,6% (31,6-33,5) | 38,8% (37,8-39,7) | 20,0% |
+| 6 | 96,3% (95,9-96,6) | 28,4% (27,5-29,3) | 36,1% (35,2-37,1) | 16,7% |
+
+- Podejście 1 `etap7-a`: start z `etap5-c`, 22,2 mln kroków, 152 min. Po 12 minut na stoły 3-6, potem losowo 2-6. Ostatni zapis wybrany z 3 meczami po 12 000 partii na innych ziarnach; różnice między zapisami są w granicach błędu.
+- 1 na 1 nowy model ze starym: 48,9% (48,0-49,8, 12 000 partii). Dlatego zostają dwa modele (D6).
+- Od ok. 9 mln kroków postęp jest powolny.
+
+Kogo atakuje model (6 osób, sam ze sobą, 400 partii): 85% ataków idzie w następnego gracza, w ostatniego w kolejce prawie nic (13 z 4282). Diagnoza: ten sam model z atakami przekierowanymi na gracza z największą liczbą zdrowych organów, te same rozdania, 6000 partii:
+
+| Stół | Bez zmian | Na lidera | Losowy cel |
+|---|---|---|---|
+| 3, reszta regułowi | 45,4% | 47,5% | 43,5% |
+| 6, reszta regułowi | 27,3% | 29,4% | 27,7% |
+| 3, reszta model | 33,7% | 32,7% | 28,3% |
+| 6, reszta model | 16,6% | 17,0% | 14,0% |
+
+Wniosek: atak na następnego to głównie sensowna taktyka, ale przeciw innym graczom niż on sam model traci ok. 2 pkt proc. (każdy wynik ma błąd ok. ±1,2). To pewnie nawyk z 1 na 1: dalekich miejsc prawie nie próbuje. Drugie podejście: start od zera albo z wyższą entropią, bez stołu 2-osobowego.
+
+Doradca, 6 osób (`check_advisor.py 6 1 8 6`): 128 tur zgodnych z silnikiem, 9 cofnięć, najdłuższa odpowiedź 8,2 s, średnio 5400 symulacji. Najtrudniejsze sytuacje z 60 partii (do 150 ruchów): najdłużej 9,1 s. Przy 50 ruchach wychodzi tylko ok. 90 symulacji na ruch, czyli niepewność ok. ±9 pkt proc.
+
+Zasada D5 przy 6 osobach: pomiar w toku (`runs/tmp/decyzje6-*.txt`).
 
 Punkt wyjścia, model 1 na 1 przy większym stole (2000 partii na wynik):
 

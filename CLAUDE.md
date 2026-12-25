@@ -5,9 +5,9 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
 
-**Aktualny etap: gra 1 na 1 gotowa (etapy 2-6 i etap 8 dla 2 graczy, 2026-12-25). Następny: etap 7 (3-6 graczy). Podsumowanie: `docs/raport.md`.**
+**Aktualny etap: wszystkie etapy ukończone, gra i doradca działają dla 2-6 graczy (2026-12-25). Podsumowanie: `docs/raport.md`.**
 
-**Tryb: pierwsza sesja samodzielna zakończona 2026-12-25. Etap 7 zacznij dopiero po nowym sygnale od Adriana.**
+**Tryb: druga sesja (etap 7) zakończona 2026-12-25. Nowe prace zacznij dopiero po sygnale od Adriana.**
 
 ## Jak czytać ten plik
 
@@ -240,7 +240,7 @@ Graficznego interfejsu nie wybrał. [A]
 - Mała sieć MLP, trening na procesorze. [P]
 - Czas treningu nieznany, zmierzymy go, gdy będzie silnik.
 - Gracze od początku trzymani jako **lista**, żeby przejście na 3+ osób nie wymagało pisania silnika od nowa. [P]
-- Docelowo **jeden model dla 2-6 graczy**: miejsca na 5 przeciwników, puste wyzerowane i wyłączone maską. Jeśli będzie słaby przy którejś liczbie, dotrenujemy osobno. [P]
+- Sieć ma miejsca na 5 przeciwników, puste wyzerowane i wyłączone maską. Zakładaliśmy **jeden model dla 2-6 graczy**, ale po nauce większych stołów gra 1 na 1 lekko osłabła, więc są dwa: `models/najlepszy.npz` (2 graczy) i `models/najlepszy-3-6.npz`. Programy wybierają same (D6 w `docs/decyzje.md`). [P]
 - Silnik gry nie zależy od bibliotek AI. [P]
 - **Rezerwacja miejsc w sieci od pierwszego treningu**, żeby rozbudowa nie zmieniała jej rozmiaru: [A]
   - wejścia i wyjścia na 5 przeciwników, także przy treningu 1 na 1;
@@ -345,7 +345,7 @@ wirus-ai/
     rl/               # środowisko, trening, ocena
     cli/              # podgląd, gra w terminalu, doradca
   tests/
-  models/             # zapisane modele (w gicie tylko najlepszy.npz)
+  models/             # zapisane modele (w gicie tylko najlepszy.npz i najlepszy-3-6.npz)
   runs/               # logi i wykresy (poza gitem)
 ```
 
@@ -413,7 +413,9 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 
 **Gotowe, gdy** w dzienniku są wyniki z co najmniej 5000 partii przeciw każdemu botowi, a pełna partia w terminalu daje się rozegrać od początku do końca, także przy błędnie wpisanych danych.
 
-### Etap 7: więcej graczy (po etapie 8 dla 2 graczy)
+### ✅ Etap 7: więcej graczy (po etapie 8 dla 2 graczy)
+
+**Ukończony 2026-12-25.** 1 podejście, ok. 2,5 h. Z botami losowymi model wygrywa 99,1 / 98,3 / 97,7 / 96,3% przy 3 / 4 / 5 / 6 osobach, z regułowymi 46,0 / 38,4 / 32,6 / 28,4% (równa gra: 33,3 / 25 / 20 / 16,7%), po 10 000 partii. Dla 2 graczy został osobny, starszy model. Słaby punkt: atakuje prawie tylko następnego gracza (dziennik). [S]
 
 - Po kolei 3, 4, 5 i 6 osób [A], na końcu trening z losową liczbą graczy 2-6 [P].
 - Ocena osobno dla każdej liczby graczy.
@@ -422,9 +424,9 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 
 **Limit:** najwyżej 4 podejścia, razem do 10 godzin.
 
-### ✅ (2 graczy) Etap 8: doradca przy stole (najpierw 2 graczy, po etapie 7 także 3-6)
+### ✅ Etap 8: doradca przy stole (najpierw 2 graczy, po etapie 7 także 3-6)
 
-**Dla 2 graczy ukończony 2026-12-25**, `wirus.cli.advise`. Zapisane partie wpisane przez terminal zgadzają się z silnikiem przed każdym ruchem, odpowiedź przychodzi w ok. 8 sekund. [S] Dla 3-6 graczy śledzenie stołu działa, ale brakuje modelu (etap 7).
+**Dla 2 graczy ukończony 2026-12-25**, `wirus.cli.advise`. Zapisane partie wpisane przez terminal zgadzają się z silnikiem przed każdym ruchem, odpowiedź przychodzi w ok. 8 sekund. [S] Dla 3-6 graczy ukończony tego samego dnia: cała partia 6-osobowa (128 tur, 9 cofnięć) zgadza się z silnikiem, najdłuższa zmierzona odpowiedź to 9,1 s. [S]
 
 - Wpisywanie ruchów wszystkich graczy, najlepszy ruch, szansa wygranej i statystyki.
 - Doradca zna tylko to, co widzi Adrian: cudzych kart na ręce nie da się mu podać ani podejrzeć.
