@@ -6,7 +6,7 @@ oceniamy je dużą liczbą świeżych symulacji (innych niż te, z których korz
 metoda). Wynik: ile punktów procentowych wygranej zyskuje średnio jedna decyzja
 w porównaniu z samą siecią.
 
-Użycie: uv run python scripts/measure_decisions.py MODEL --minutes 30
+Użycie: uv run python scripts/measure_decisions.py MODEL [--players 6] --minutes 30
 """
 
 import argparse
@@ -19,11 +19,11 @@ from wirus.rl.advisor import Advisor, simulate
 from wirus.rl.model_bot import ModelBot
 
 
-def random_position(bot, rng):
+def random_position(bot, rng, players):
     """Losowa sytuacja z partii model kontra model, w której jest wybór."""
     while True:
-        game = Game(2, rng)
-        stop = rng.randrange(1, 30)
+        game = Game(players, rng)
+        stop = rng.randrange(1, 15 * players)
         while game.winner is None:
             moves = game.legal_moves()
             if game.turns >= stop and len(moves) > 1:
@@ -43,6 +43,7 @@ def average(values):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("model")
+    parser.add_argument("--players", type=int, default=2)
     parser.add_argument("--minutes", type=float, default=30)
     parser.add_argument("--budgets", type=int, nargs="+", default=[1500, 8000])
     parser.add_argument("--truth", type=int, default=1500, help="świeże symulacje na ruch")
@@ -57,7 +58,7 @@ def main():
     start = last_print = time.time()
     positions = 0
     while time.time() - start < args.minutes * 60:
-        view, moves = random_position(bot, rng)
+        view, moves = random_position(bot, rng, args.players)
         network_move = bot.choose(view, moves)
         choices = {}
         for budget in args.budgets:
