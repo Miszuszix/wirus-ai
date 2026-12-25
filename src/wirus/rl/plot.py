@@ -23,6 +23,9 @@ def plot_progress(csv_path, png_path):
     figure, axis = plt.subplots(figsize=(9, 5))
     axis.plot(steps, [100 * float(r["vs_random"]) for r in rows], label="z botem losowym")
     axis.plot(steps, [100 * float(r["vs_rules"]) for r in rows], label="z botem regułowym")
+    if rows[-1].get("vs_start"):
+        values = [100 * float(r["vs_start"]) for r in rows]
+        axis.plot(steps, values, label="z modelem startowym")
     axis.axhline(50, color="gray", linewidth=1, linestyle="--", label="równa gra (50%)")
 
     # Pionowa kreska tam, gdzie zmieniła się faza curriculum

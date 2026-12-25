@@ -8,6 +8,7 @@ Curriculum:
 Użycie:
     uv run python -m wirus.rl.train --name etap5-a --minutes 60
     uv run python -m wirus.rl.train --name etap5-a --minutes 60 --resume
+    uv run python -m wirus.rl.train --name etap5-c --start-from etap5-b ...
 
 Wyniki: models/<name>/ (checkpointy, latest.zip, best.npz)
         runs/<name>/progress.csv i progress.png
@@ -33,7 +34,7 @@ PHASES = ("losowy", "regułowy", "self-play")
 NEXT_PHASE_AT = {0: ("vs_random", 0.90), 1: ("vs_rules", 0.45)}
 POOL_SIZE = 12  # ile starszych wersji trzymamy w puli self-play
 
-FIELDS = ["steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance"]
+FIELDS = ["steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance", "vs_start"]
 
 
 def opponents_for(phase, snapshots):
@@ -56,6 +57,7 @@ def parse_args():
     parser.add_argument("--minutes", type=float, default=60, help="ile trenować")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", action="store_true", help="wznów z latest.zip")
+    parser.add_argument("--start-from", help="nazwa podejścia, z którego wziąć sieć i pulę")
     parser.add_argument("--envs", type=int, default=64)
     parser.add_argument("--processes", type=int, default=5, help="procesy rozgrywające partie")
     parser.add_argument("--steps", type=int, default=256, help="kroków na środowisko w rundzie")
@@ -63,6 +65,10 @@ def parse_args():
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--entropy", type=float, default=0.01)
+    # Pod koniec mniejsze kroki i mniej losowania: przy tak losowej grze późny
+    # postęp jest mały i łatwo go zgubić w szumie.
+    parser.add_argument("--lr-end", type=float, default=None, help="domyślnie bez zmian")
+    parser.add_argument("--entropy-end", type=float, default=None, help="domyślnie bez zmian")
     parser.add_argument("--gamma", type=float, default=0.998)
     parser.add_argument("--hidden", type=int, default=256, help="neuronów w warstwie")
     parser.add_argument("--eval-minutes", type=float, default=4, help="co ile ocena")
@@ -70,6 +76,16 @@ def parse_args():
     parser.add_argument("--sort-colors", action="store_true", help="kolory w stałej kolejności")
     parser.add_argument("--threads", type=int, default=4)
     return parser.parse_args()
+
+
+def set_schedule(model, args, progress):
+    """Szybkość uczenia i premia za losowość maleją liniowo do wartości końcowych."""
+    progress = min(1.0, progress)
+    lr_end = args.lr if args.lr_end is None else args.lr_end
+    entropy_end = args.entropy if args.entropy_end is None else args.entropy_end
+    lr = args.lr + (lr_end - args.lr) * progress
+    model.lr_schedule = lambda _: lr
+    model.ent_coef = args.entropy + (entropy_end - args.entropy) * progress
 
 
 def main():
@@ -84,8 +100,18 @@ def main():
 
     state = {"phase": 0, "snapshots": [], "minutes": 0.0, "best": -1.0}
     state["sort_colors"] = args.sort_colors
+    state["reference"] = None  # model, z którego zaczęliśmy, do porównań
+    source_dir = None
+    if args.start_from and not args.resume:
+        source_dir = Path("models") / args.start_from
+        source = json.loads((source_dir / "state.json").read_text())
+        state["phase"] = source["phase"]
+        state["snapshots"] = source["snapshots"]
+        state["sort_colors"] = source.get("sort_colors", False)
+        state["reference"] = str(source_dir / "best.npz")
     if args.resume:
         state = json.loads((model_dir / "state.json").read_text())
+        state.setdefault("reference", None)
         state.setdefault("sort_colors", False)
         # To zmienia znaczenie wejścia sieci, więc liczy się zapis, nie opcja.
         # Rozmiar sieci, --gamma, --batch, --epochs i --steps też są z zapisu.
@@ -101,10 +127,6 @@ def main():
 
     if args.resume:
         model = MaskablePPO.load(model_dir / "latest.zip", env=env, device="cpu")
-        # Zapis pamięta stare ustawienia, a przy wznowieniu można je zmienić.
-        model.ent_coef = args.entropy
-        model.learning_rate = args.lr
-        model.lr_schedule = lambda _: args.lr
     else:
         layers = [args.hidden, args.hidden]
         model = MaskablePPO(
@@ -124,6 +146,9 @@ def main():
             seed=args.seed,
             device="cpu",
         )
+        if source_dir is not None:
+            source_model = MaskablePPO.load(source_dir / "latest.zip", device="cpu")
+            model.policy.load_state_dict(source_model.policy.state_dict())
         (run_dir / "settings.json").write_text(json.dumps(vars(args), indent=2))
 
     csv_path = run_dir / "progress.csv"
@@ -143,6 +168,7 @@ def main():
         chunk_start = time.time()
         steps_before = model.num_timesteps
         while (time.time() - chunk_start) / 60 < args.eval_minutes and not stopping:
+            set_schedule(model, args, (time.time() - start) / 60 / args.minutes)
             model.learn(args.steps * args.envs, reset_num_timesteps=False)
         speed = (model.num_timesteps - steps_before) / (time.time() - chunk_start)
 
@@ -153,7 +179,10 @@ def main():
         state["snapshots"].append(str(snapshot))
         # Ocena na ziarnach innych niż w treningu, co ocenę te same partie
         row = {"steps": steps, "phase": PHASES[state["phase"]]}
-        for column, bot in (("vs_random", "random"), ("vs_rules", "rules")):
+        opponents = [("vs_random", "random"), ("vs_rules", "rules")]
+        if state["reference"]:
+            opponents.append(("vs_start", state["reference"]))
+        for column, bot in opponents:
             wins, _ = play_match([str(snapshot), bot], args.eval_games, seed=500_000, processes=2)
             row[column] = wins[0] / args.eval_games
         logged = model.logger.name_to_value
@@ -162,8 +191,10 @@ def main():
         state["minutes"] = minutes_before + (time.time() - start) / 60
         row["minutes"] = round(state["minutes"], 1)
 
-        if row["vs_rules"] > state["best"]:
-            state["best"] = row["vs_rules"]
+        # Najlepszy model: średnia z meczów z botem regułowym i modelem startowym
+        score = (row["vs_rules"] + row.get("vs_start", row["vs_rules"])) / 2
+        if score > state["best"]:
+            state["best"] = score
             export_model(model, model_dir / "best.npz", sort_colors)
         if state["phase"] in NEXT_PHASE_AT:
             column, threshold = NEXT_PHASE_AT[state["phase"]]
