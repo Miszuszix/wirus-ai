@@ -7,6 +7,7 @@ o maski, co przy tak szybkiej grze zajmuje więcej czasu niż sama gra.
 """
 
 import multiprocessing
+import signal
 
 import numpy as np
 from stable_baselines3.common.vec_env.base_vec_env import VecEnv
@@ -14,12 +15,17 @@ from stable_baselines3.common.vec_env.base_vec_env import VecEnv
 from wirus.rl.env import WirusEnv
 
 
-def _worker(pipe, seeds, settings):
+def _worker(pipe, parent_pipes, seeds, settings):
+    # Kopie rur głównego programu trzeba zamknąć. Inaczej po jego nagłym
+    # zakończeniu recv() czekałoby w nieskończoność, a proces by został.
+    for parent_pipe in parent_pipes:
+        parent_pipe.close()
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C obsługuje train.py
     envs = [WirusEnv(seed=seed, **settings) for seed in seeds]
     while True:
         try:
             command, data = pipe.recv()
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             return
         if command == "reset":
             observations = np.stack([env.reset()[0] for env in envs])
@@ -65,7 +71,8 @@ class ParallelWirusEnv(VecEnv):
         for group in self.groups:
             ours, theirs = context.Pipe()
             seeds = [first_seed + int(index) for index in group]
-            worker = context.Process(target=_worker, args=(theirs, seeds, settings), daemon=True)
+            args = (theirs, [*self.pipes, ours], seeds, settings)
+            worker = context.Process(target=_worker, args=args, daemon=True)
             worker.start()
             theirs.close()
             self.pipes.append(ours)

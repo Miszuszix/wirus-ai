@@ -104,7 +104,7 @@ def expected_table(table, player, hand, text):
         return table, "Błąd lekarski"
     if text.startswith("Złodziej"):
         assert "Złodziej organów" in hand
-        other, color = re.match(r"Złodziej: zabiera od (.+) organ (\w+)$", text).groups()
+        color, other = re.match(r"Złodziej: kradnie organ (\w+) u: (.+)$", text).groups()
         assert other != player and color not in mine
         assert table[other][color][0] != "uodporniony"
         mine[color] = table[other].pop(color)
@@ -112,7 +112,8 @@ def expected_table(table, player, hand, text):
     if text.startswith("Przeszczep"):
         assert "Przeszczep" in hand
         first, second = text[len("Przeszczep: ") :].split(" <-> ")
-        (name1, color1), (name2, color2) = first.split(": "), second.split(": ")
+        color1, name1 = re.match(r"organ (\w+) u: (.+)$", first).groups()
+        color2, name2 = re.match(r"organ (\w+) u: (.+)$", second).groups()
         assert name1 != name2
         organ1, organ2 = table[name1].pop(color1), table[name2].pop(color2)
         assert "uodporniony" not in (organ1[0], organ2[0])
@@ -125,7 +126,8 @@ def expected_table(table, player, hand, text):
         others = [body for name, body in table.items() if name != player]
         assert len(steps) == max_epidemic(mine, others), "Epidemia nie przenosi maksimum"
         for item in steps:
-            own, other, goal = re.match(r"wirus z mojego: (\w+) -> (.+): (\w+)$", item).groups()
+            pattern = r"wirus z własnego organu (\w+) -> organ (\w+) u: (.+)$"
+            own, goal, other = re.match(pattern, item).groups()
             state, virus = mine[own]
             assert state == "zarażony" and other != player
             assert table[other][goal][0] == "sterylny" and matches(virus, goal)
@@ -138,7 +140,8 @@ def expected_table(table, player, hand, text):
         assert card in hand and target == player and color not in mine
         mine[color] = ("sterylny", None)
         return table, "organ"
-    card, name, organ = re.match(r"((?:wirus|szczepionka) \w+) na (.+): (\w+)$", text).groups()
+    pattern = r"((?:wirus|szczepionka) \w+) na organ (\w+) u: (.+)$"
+    card, organ, name = re.match(pattern, text).groups()
     assert card in hand
     is_virus = card.startswith("wirus")
     word = card.split()[1]

@@ -9,9 +9,13 @@ W każdej chwili: cofnij, stol, pomoc, q.
 """
 
 import argparse
+import pickle
+from pathlib import Path
 
 from wirus.cli.common import DEFAULT_MODEL, Quit, ask, require_model
-from wirus.cli.text import STATS_LEGEND, body_text, explain_best, hand_text, move_text, stats_table
+from wirus.cli.text import (
+    STATS_LEGEND, body_text, explain_best, hand_text, move_text, place_text, stats_table,
+)  # fmt: skip
 from wirus.engine.cards import (
     CARD_NAMES, COLOR_NAMES, EPIDEMIC, GLOVE, MEDICAL_ERROR, THERAPY, THIEF, TRANSPLANT,
     kind_of, organ_card, vaccine_card, virus_card,
@@ -20,6 +24,7 @@ from wirus.engine.moves import DRAW, PLAY_EPIDEMIC, PLAY_TRANSPLANT, Move
 from wirus.engine.tracker import TableError, TableTracker
 from wirus.rl.advisor import Advisor, clearly_worse
 
+SAVE_PATH = Path("runs/doradca/ostatnia-partia.pkl")
 COLOR_LETTERS = "cznyw"  # czerwony, zielony, niebieski, żółty, wielokolorowy
 CARD_CODES = {
     "prz": TRANSPLANT, "zlo": THIEF, "epi": EPIDEMIC, "rek": GLOVE, "bla": MEDICAL_ERROR,
@@ -39,6 +44,7 @@ Karty wpisuje się skrótami: pierwsza litera to rodzaj, druga to kolor.
 Ruch innego gracza: skrót zagranej karty albo "- 2", gdy odrzucił 2 zakryte karty.
   Jeśli celów jest kilka, program wypisze je z numerami.
 Twój ruch: numer z tabeli, sam Enter to ruch nr 1, "wszystkie" pokazuje resztę ruchów.
+  Własną terapię bez żadnego efektu wpisz jako odrzucenie tej karty.
 W każdej chwili: cofnij = cofa ostatni ruch, stol = pokazuje stół, pomoc, q = koniec.
 """
 
@@ -50,11 +56,13 @@ class Undo(Exception):
 class Session:
     """Rozmowa z użytkownikiem o jednej partii."""
 
-    def __init__(self, evaluate, names, tracker):
+    def __init__(self, evaluate, names, tracker, save_path=None):
         self.evaluate = evaluate  # funkcja: widok gracza -> lista MoveStats
         self.names = names
         self.tracker = tracker
+        self.save_path = save_path
         self.history = []  # poprzednie stany stołu, do cofania
+        self.turn_started = False  # czy w tej turze coś już wpisano
         self.cached_stats = {}  # policzone oceny: po cofnięciu nie liczymy drugi raz
 
     # --- Pytania ---
@@ -94,21 +102,36 @@ class Session:
                 if self.tracker.winner is not None:
                     self.show_table()
                     print(f"\nKoniec partii, wygrywa: {self.names[self.tracker.winner]}.")
-                    self.ask('Enter kończy, "cofnij" poprawia ostatni ruch: ')
-                    return
+                    self.turn_started = False
+                    if self.ask('Enter kończy, "cofnij" poprawia ostatni ruch: ') == "":
+                        return
+                    continue
                 before = self.tracker.copy()
                 self.one_turn()
                 self.history.append(before)
+                self.save()
+            except KeyboardInterrupt:
+                # Ctrl+C w trakcie liczenia: stół się nie zmienił, pytamy dalej.
+                self.ask("\n  Przerwane. Enter = wróć do partii, q = koniec: ")
             except Undo:
-                if self.history:
+                if self.turn_started:
+                    print("  Wpisz tę turę od nowa.")
+                elif self.history:
                     self.tracker = self.history.pop()
                     # Tura po Rękawicy zapisuje się sama, więc cofamy się jeszcze
                     # dalej, do ruchu, który ktoś naprawdę wpisał.
                     while self.history and self.is_automatic():
                         self.tracker = self.history.pop()
                     print("  Cofnięte.")
+                    self.save()
                 else:
                     print("  Nie ma czego cofać.")
+
+    def save(self):
+        """Zapisuje partię po każdej turze, żeby dało się do niej wrócić."""
+        if self.save_path is not None:
+            self.save_path.parent.mkdir(parents=True, exist_ok=True)
+            self.save_path.write_bytes(pickle.dumps((self.names, self.tracker, self.history)))
 
     def is_automatic(self):
         """Czy gracz na ruchu tylko dobiera karty i nie ma o co pytać."""
@@ -116,6 +139,7 @@ class Session:
         return player != self.tracker.me and self.tracker.hand_sizes[player] == 0
 
     def one_turn(self):
+        self.turn_started = False
         player = self.tracker.current
         if player == self.tracker.me:
             self.my_turn()
@@ -143,7 +167,8 @@ class Session:
             print("  Jedyny możliwy ruch: " + move_text(moves[0], self.names))
             self.finish_my_move(moves[0])
             return
-        key = repr((view.bodies, view.hand, view.known_discards, view.deck_size, view.hand_sizes))
+        known = (view.known_discards, view.public_discards)
+        key = repr((view.bodies, view.hand, known, view.deck_size, view.hand_sizes))
         if key not in self.cached_stats:
             print("  Liczę symulacje...")
             self.cached_stats[key] = self.evaluate(view)
@@ -152,7 +177,9 @@ class Session:
         print(stats_table(stats, self.names, limit=6))
         print(explain_best(stats, self.names, clearly_worse))
         print(STATS_LEGEND)
-        self.finish_my_move(self.ask_my_move(stats))
+        move = self.ask_my_move(stats)
+        self.turn_started = True
+        self.finish_my_move(move)
 
     def ask_my_move(self, stats):
         while True:
@@ -221,6 +248,13 @@ class Session:
             return
         if self.tracker.view().unknown_counts()[card] < 1:
             raise TableError(f"{CARD_NAMES[card]}: widzisz już wszystkie takie karty")
+        self.turn_started = True
+        if self.tracker.can_have_no_effect(card):
+            # Np. zamiana dwóch pustych ciał: karta zeszła, a stół jest ten sam.
+            labels = ["zmieniła coś na stole", "nic nie zmieniła (zamiana identycznych)"]
+            if self.ask_option(f"{CARD_NAMES[card]}:", labels) == 1:
+                self.tracker.play_without_effect(card)
+                return
         self.tracker.play(self.choose_move(moves))
 
     def choose_move(self, moves):
@@ -241,7 +275,7 @@ class Session:
     def target_labels(self, move):
         """Opis celów ruchu, po jednym napisie na każde pytanie."""
         if move.kind == PLAY_TRANSPLANT:
-            return [f"{self.names[p]}: organ {COLOR_NAMES[c]}" for p, c in move.targets]
+            return [place_text(self.names[p], c) for p, c in move.targets]
         if move.kind == PLAY_EPIDEMIC:
             # Pytamy po kolei o każdy zarażony organ zagrywającego.
             goals = {own: (p, c) for own, p, c in move.targets}
@@ -252,7 +286,7 @@ class Session:
                 start = f"{CARD_NAMES[lying[0]]} z organu {COLOR_NAMES[own]}: "
                 if own in goals:
                     p, c = goals[own]
-                    labels.append(start + f"na {self.names[p]}, organ {COLOR_NAMES[c]}")
+                    labels.append(start + f"na {place_text(self.names[p], c)}")
                 else:
                     labels.append(start + "zostaje")
             return labels
@@ -265,7 +299,9 @@ CARD_VIRUSES = [virus_card(color) for color in range(5)]
 def parse_cards(text):
     """Zamienia "oc wz prz" na numery kart. None, gdy coś jest niezrozumiałe."""
     # ż na końcu skrótu to żółty, a polskie litery w terapiach upraszczamy.
-    words = text.replace(",", " ").replace("ż", "y").replace("ł", "l").replace("ę", "e").split()
+    for polish, plain in ((",", " "), ("ż", "y"), ("ł", "l"), ("ę", "e"), ("ą", "a")):
+        text = text.replace(polish, plain)
+    words = text.split()
     cards = []
     for word in words:
         if word not in CARD_CODES:
@@ -313,17 +349,29 @@ def main():
     parser.add_argument("--model", default=DEFAULT_MODEL, help="plik modelu .npz")
     parser.add_argument("--seconds", type=float, default=6, help="czas liczenia jednego ruchu")
     parser.add_argument("--processes", type=int, default=4)
+    parser.add_argument("--resume", action="store_true", help="wróć do ostatniej partii")
     args = parser.parse_args()
+    if args.resume and not SAVE_PATH.is_file():
+        parser.error("nie ma zapisanej partii")
 
     print(HELP)
     with Advisor(require_model(args.model), args.processes) as advisor:
         try:
-            names, tracker = ask_setup()
+            history = []
+            if args.resume:
+                # Plik zapisał ten sam program, więc można mu ufać.
+                names, tracker, history = pickle.loads(SAVE_PATH.read_bytes())
+            else:
+                names, tracker = ask_setup()
             if tracker.num_players > 2:
                 print("\n  UWAGA: model uczył się tylko gry 1 na 1. Rady przy tylu graczach są słabe.")
-            Session(lambda view: advisor.evaluate(view, args.seconds), names, tracker).run()
+            session = Session(
+                lambda view: advisor.evaluate(view, args.seconds), names, tracker, SAVE_PATH
+            )
+            session.history = history
+            session.run()
         except Quit:
-            print("\nKoniec.")
+            print("\nKoniec. Do partii wrócisz przez: --resume")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,8 @@ Plik .npz zawiera same macierze sieci (robi go export_model). Numpy dla
 jednej sytuacji jest dużo szybsze niż torch, a sieć jest ta sama.
 """
 
+import functools
+
 import numpy as np
 
 from wirus.rl.actions import Decision
@@ -44,6 +46,12 @@ class NumpyNet:
         return self._run(self.value, observations)[..., 0]
 
 
+@functools.lru_cache(maxsize=20)
+def load_net(path):
+    """Wczytuje sieć. W jednym procesie każda jest w pamięci tylko raz."""
+    return NumpyNet(path)
+
+
 def export_model(model, path, sort_colors=False):
     """Zapisuje sieć z MaskablePPO do pliku .npz."""
     policy = model.policy
@@ -70,7 +78,7 @@ class ModelBot:
     name = "model"
 
     def __init__(self, path, rng, sample=False):
-        self.net = NumpyNet(path)
+        self.net = load_net(str(path))
         self.rng = rng
         self.sample = sample
 

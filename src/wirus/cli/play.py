@@ -80,6 +80,11 @@ def main():
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
 
+    if args.think > 0 and args.bot != "model":
+        parser.error("--think działa tylko z modelem, nie łącz go z --bot")
+    if args.bot not in ("model", "rules", "random"):
+        require_model(args.bot)
+
     rng = random.Random(args.seed)
     advisors = []
 
@@ -111,6 +116,8 @@ def main():
                 break
     except Quit:
         print("\nKoniec gry.")
+    except KeyboardInterrupt:
+        print("\nPrzerwane.")
     finally:
         for advisor in advisors:
             advisor.close()

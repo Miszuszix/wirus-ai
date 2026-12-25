@@ -10,6 +10,7 @@ uczciwsze, bo żaden ruch nie dostaje lepszych kart niż inne.
 
 import multiprocessing
 import random
+import signal
 import time
 from dataclasses import dataclass
 
@@ -98,6 +99,8 @@ _worker_bot = None  # sieć wczytana raz w każdym procesie
 
 def _start_worker(model_path):
     global _worker_bot
+    # Ctrl+C obsługuje główny program, procesy liczące mają je zignorować.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     _worker_bot = ModelBot(model_path, random.Random(0))
 
 

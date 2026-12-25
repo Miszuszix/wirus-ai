@@ -8,7 +8,9 @@ wszystkich graczy trzeba mu podawać.
 import copy
 
 from wirus.engine.body import empty_body, has_won
-from wirus.engine.cards import CARD_NAMES, DECK_SIZE, NUM_CARD_TYPES, THERAPY, kind_of
+from wirus.engine.cards import (
+    CARD_NAMES, DECK_SIZE, MEDICAL_ERROR, NUM_CARD_TYPES, THERAPY, TRANSPLANT, kind_of,
+)  # fmt: skip
 from wirus.engine.effects import apply_to_bodies
 from wirus.engine.game import HAND_SIZE, PlayerView
 from wirus.engine.moves import DISCARD, DRAW, PLAY_GLOVE, Move, legal_moves
@@ -60,6 +62,24 @@ class TableTracker:
         moves = legal_moves(self.bodies, [card], self.hand_sizes, self.current)
         return [move for move in moves if move.kind != DISCARD]
 
+    def can_have_no_effect(self, card):
+        """Czy gracz na ruchu mógł zagrać tę terapię tak, że nic się nie zmieniło."""
+        if kind_of(card) != THERAPY:
+            return False
+        if not self.plays_with_card(card):
+            return True
+        others = [body for i, body in enumerate(self.bodies) if i != self.current]
+        if card == MEDICAL_ERROR:
+            return self.bodies[self.current] in others  # zamiana identycznych ciał
+        if card == TRANSPLANT:
+            # Zamiana dwóch identycznych organów (uodpornionych nie wolno)
+            for i, first in enumerate(self.bodies):
+                for second in self.bodies[i + 1 :]:
+                    for lying1, lying2 in zip(first, second):
+                        if lying1 is not None and lying1 == lying2 and len(lying1) < 2:
+                            return True
+        return False
+
     def preview(self, move):
         """Co się stanie po moim ruchu: (ile kart dobiorę, czy partia się skończy)."""
         trial = self.copy()
@@ -92,7 +112,7 @@ class TableTracker:
 
     def play_without_effect(self, card):
         """Inny gracz zagrał terapię, która nic nie zmieniła, ale ją widziałem."""
-        if self.current == self.me or kind_of(card) != THERAPY or self.plays_with_card(card):
+        if self.current == self.me or not self.can_have_no_effect(card):
             raise TableError("Ta karta nie jest terapią bez efektu")
         if self.view().unknown_counts()[card] < 1 or self.hand_sizes[self.current] < 1:
             raise TableError(f"Gracz nie może mieć tej karty: {CARD_NAMES[card]}")

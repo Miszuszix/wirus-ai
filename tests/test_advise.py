@@ -1,6 +1,7 @@
 """Doradca: cała partia wpisana przez terminal musi zgadzać się z silnikiem."""
 
 import copy
+import pickle
 import random
 
 import pytest
@@ -8,7 +9,7 @@ from helpers import B, G, R, vac, vir
 
 from wirus.cli import advise
 from wirus.cli.advise import CODE_OF_CARD, Session, parse_cards
-from wirus.engine.cards import EPIDEMIC, GLOVE, THIEF, organ_card
+from wirus.engine.cards import EPIDEMIC, GLOVE, MEDICAL_ERROR, THIEF, organ_card
 from wirus.engine.game import Game
 from wirus.engine.moves import DISCARD, Move
 from wirus.engine.tracker import TableError, TableTracker
@@ -99,6 +100,9 @@ class CheckedSession(Session):
 
     def ask_option(self, title, labels):
         move = self.typist.turns[len(self.history)][1]
+        if labels[0].startswith("zmieniła"):
+            self.typist.index_of_goal = 0  # zapisane ruchy zawsze coś zmieniają
+            return super().ask_option(title, labels)
         right = self.target_labels(move)
         self.typist.index_of_goal = [label in right for label in labels].index(True)
         return super().ask_option(title, labels)
@@ -183,3 +187,96 @@ def test_therapy_without_effect():
     tracker.play_without_effect(EPIDEMIC)
     assert tracker.view().known_discards[EPIDEMIC] == 1
     assert tracker.current == ME
+
+
+# --- Błędy znalezione w przeglądzie doradcy ---
+
+
+def run_session(monkeypatch, tracker, names, answers):
+    """Uruchamia rozmowę z gotowymi odpowiedziami, na końcu wpisuje q."""
+    session = Session(no_simulations, names, tracker)
+    iterator = iter([*answers, "q"])
+    monkeypatch.setattr("builtins.input", lambda _question="": next(iterator))
+    with pytest.raises(advise.Quit):
+        session.run()
+    return session
+
+
+def test_therapy_that_swapped_identical_things(monkeypatch):
+    # Ola gra Błąd lekarski z Janem: oba ciała puste. Moje ciało ma zostać moje.
+    tracker = TableTracker(3, ME, [GLOVE, vir(R), vir(G)], first_player=1)
+    tracker.bodies[ME][B] = ()
+    tracker.hand_sizes = [3, 3, 3]
+    session = run_session(monkeypatch, tracker, ["Ty", "Ola", "Jan"], ["bla", "2"])
+    assert session.tracker.bodies[ME][B] == ()
+    assert session.tracker.known_discards[MEDICAL_ERROR] == 1
+    assert session.tracker.current == 2
+
+
+def test_transplant_of_identical_organs(monkeypatch):
+    tracker = TableTracker(2, ME, [GLOVE, vir(R), vir(G)], first_player=1)
+    tracker.bodies[0][R] = tracker.bodies[1][R] = ()
+    tracker.bodies[0][G] = (vir(G),)
+    tracker.bodies[1][G] = ()
+    before = copy.deepcopy(tracker.bodies)
+    session = run_session(monkeypatch, tracker, ["Ty", "Ola"], ["prz", "2"])
+    assert session.tracker.bodies == before
+    assert session.tracker.current == ME
+
+
+def test_undo_in_the_middle_of_turn_keeps_previous_turn(monkeypatch):
+    # Mój organ zapisany. Ola: "wc" i "cofnij" przy wyborze celu. Mój ruch zostaje.
+    tracker = TableTracker(2, ME, [organ_card(R), vir(B), vir(G)], first_player=ME)
+    tracker.bodies[1][R] = ()
+    session = run_session(monkeypatch, tracker, ["Ty", "Ola"], ["1", "sn", "wc", "cofnij", "- 1"])
+    assert session.tracker.bodies[ME][R] == ()
+    assert len(session.history) == 2
+    assert session.tracker.discard_size == 1
+
+
+def test_undo_at_drawn_cards_keeps_previous_turn(monkeypatch):
+    tracker = TableTracker(2, ME, [organ_card(R), vir(B), vir(G)], first_player=1)
+    session = run_session(monkeypatch, tracker, ["Ty", "Ola"], ["on", "2", "cofnij", "1"])
+    assert len(session.history) == 1
+    assert session.tracker.bodies[1][B] == ()
+
+
+def test_typo_on_final_screen_does_not_end(monkeypatch):
+    tracker = TableTracker(2, ME, [organ_card(R), vir(B), vir(G)], first_player=1)
+    tracker.bodies[1][:3] = [(), (), ()]
+    answers = ["oy", "cofnjj", "cofnij", "- 1"]
+    session = run_session(monkeypatch, tracker, ["Ty", "Ola"], answers)
+    assert session.tracker.winner is None
+    assert session.tracker.current == ME
+
+
+def test_ctrl_c_during_simulations_keeps_the_game(monkeypatch):
+    tracker = TableTracker(2, ME, [organ_card(R), vir(B), vir(G)], first_player=1)
+    session = Session(no_simulations, ["Ty", "Ola"], tracker)
+    calls = []
+
+    def interrupted_once(view):
+        calls.append(1)
+        if len(calls) == 1:
+            raise KeyboardInterrupt
+        return no_simulations(view)
+
+    session.evaluate = interrupted_once
+    answers = iter(["on", "", "q"])
+    monkeypatch.setattr("builtins.input", lambda _question="": next(answers))
+    with pytest.raises(advise.Quit):
+        session.run()
+    assert len(calls) == 2
+    assert len(session.history) == 1
+
+
+def test_game_is_saved_after_each_turn(monkeypatch, tmp_path):
+    tracker = TableTracker(2, ME, [organ_card(R), vir(B), vir(G)], first_player=1)
+    path = tmp_path / "partia.pkl"
+    session = Session(no_simulations, ["Ty", "Ola"], tracker, path)
+    answers = iter(["on", "q"])
+    monkeypatch.setattr("builtins.input", lambda _question="": next(answers))
+    with pytest.raises(advise.Quit):
+        session.run()
+    names, saved, history = pickle.loads(path.read_bytes())
+    assert names == ["Ty", "Ola"] and saved.bodies[1][B] == () and len(history) == 1

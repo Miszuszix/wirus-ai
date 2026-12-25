@@ -32,6 +32,13 @@ def hand_text(hand):
     return ", ".join(CARD_NAMES[card] for card in hand) if hand else "(pusta ręka)"
 
 
+def place_text(name, color):
+    """Czyj to organ. Gracz przy klawiaturze nazywa się zawsze "Ty"."""
+    if name == "Ty":
+        return f"Twój organ {COLOR_NAMES[color]}"
+    return f"organ {COLOR_NAMES[color]} u: {name}"
+
+
 def move_text(move, names):
     """Opis ruchu, names to nazwy graczy w kolejności przy stole."""
     if move.kind == DISCARD:
@@ -41,23 +48,25 @@ def move_text(move, names):
     if move.kind == PLAY_GLOVE:
         return "Rękawica lateksowa: wszyscy inni tracą karty z ręki"
     if move.kind == PLAY_ERROR:
-        return f"Błąd lekarski: zamiana całych ciał z: {names[move.targets[0][0]]}"
+        name = names[move.targets[0][0]]
+        return "Błąd lekarski: zamiana całych ciał " + ("z Tobą" if name == "Ty" else f"z: {name}")
     if move.kind == PLAY_EPIDEMIC:
         steps = [
-            f"wirus z mojego: {COLOR_NAMES[own]} -> {names[player]}: {COLOR_NAMES[color]}"
+            f"wirus z własnego organu {COLOR_NAMES[own]} -> {place_text(names[player], color)}"
             for own, player, color in move.targets
         ]
         return "Epidemia: " + "; ".join(steps)
     if move.kind == PLAY_TRANSPLANT:
-        parts = [f"{names[player]}: {COLOR_NAMES[color]}" for player, color in move.targets]
+        parts = [place_text(names[player], color) for player, color in move.targets]
         return "Przeszczep: " + " <-> ".join(parts)
     player, color = move.targets[0]
     if move.kind == PLAY_ORGAN:
-        return f"kładzie {CARD_NAMES[move.cards[0]]} u: {names[player]}"
+        where = "u Ciebie" if names[player] == "Ty" else f"u: {names[player]}"
+        return f"kładzie {CARD_NAMES[move.cards[0]]} {where}"
     if move.kind == PLAY_THIEF:
-        return f"Złodziej: zabiera od {names[player]} organ {COLOR_NAMES[color]}"
+        return f"Złodziej: kradnie {place_text(names[player], color)}"
     # wirus albo szczepionka
-    return f"{CARD_NAMES[move.cards[0]]} na {names[player]}: {COLOR_NAMES[color]}"
+    return f"{CARD_NAMES[move.cards[0]]} na {place_text(names[player], color)}"
 
 
 def public_move_text(move, names):

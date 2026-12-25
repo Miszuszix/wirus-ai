@@ -16,6 +16,7 @@ Wyniki: models/<name>/ (checkpointy, latest.zip, best.npz)
 import argparse
 import csv
 import json
+import signal
 import time
 from pathlib import Path
 
@@ -82,13 +83,18 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
 
     state = {"phase": 0, "snapshots": [], "minutes": 0.0, "best": -1.0}
+    state["sort_colors"] = args.sort_colors
     if args.resume:
         state = json.loads((model_dir / "state.json").read_text())
+        state.setdefault("sort_colors", False)
+        # To zmienia znaczenie wejścia sieci, więc liczy się zapis, nie opcja.
+        # Rozmiar sieci, --gamma, --batch, --epochs i --steps też są z zapisu.
+        print(f"Wznawiam, sort_colors={state['sort_colors']}", flush=True)
 
     opponents = opponents_for(state["phase"], state["snapshots"])
     # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
     first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
-    sort_colors = args.sort_colors
+    sort_colors = state["sort_colors"]
     env = ParallelWirusEnv(
         args.envs, args.processes, first_seed, opponents=opponents, sort_colors=sort_colors
     )
@@ -125,13 +131,18 @@ def main():
         with open(csv_path, "w", newline="") as file:
             csv.writer(file).writerow(FIELDS)
 
+    # Ctrl+C albo zwykłe zatrzymanie procesu: kończymy rundę i zapisujemy model.
+    stopping = []
+    for name in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(name, lambda *_: stopping.append(True))
+
     minutes_before = state["minutes"]
     start = time.time()
-    while (time.time() - start) / 60 < args.minutes:
+    while (time.time() - start) / 60 < args.minutes and not stopping:
         # Trening w kawałkach po ok. eval_minutes
         chunk_start = time.time()
         steps_before = model.num_timesteps
-        while (time.time() - chunk_start) / 60 < args.eval_minutes:
+        while (time.time() - chunk_start) / 60 < args.eval_minutes and not stopping:
             model.learn(args.steps * args.envs, reset_num_timesteps=False)
         speed = (model.num_timesteps - steps_before) / (time.time() - chunk_start)
 
@@ -168,6 +179,7 @@ def main():
             csv.DictWriter(file, FIELDS).writerow(row)
         plot_progress(csv_path, run_dir / "progress.png")
         print(row, f"kroków/s: {speed:.0f}", flush=True)
+    env.close()
 
 
 if __name__ == "__main__":
