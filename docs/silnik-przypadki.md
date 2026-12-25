@@ -26,52 +26,52 @@ Wyjątek z leżącą kartą dotyczy tylko znoszenia się kart. Drugi wirus i dru
 ## Testy
 
 Talia i rozdanie
-- [ ] 68 kart w liczbach z CLAUDE.md
-- [ ] to samo ziarno daje tę samą partię
-- [ ] po 3 karty dla 2-6 graczy, zaczyna losowy
+- [x] 68 kart w liczbach z CLAUDE.md
+- [x] to samo ziarno daje tę samą partię
+- [x] po 3 karty dla 2-6 graczy, zaczyna losowy
 
 Organy
-- [ ] drugi taki sam organ niedozwolony, wielokolorowy obok czterech zwykłych dozwolony
-- [ ] organ u przeciwnika tylko przy włączonym przełączniku
+- [x] drugi taki sam organ niedozwolony, wielokolorowy obok czterech zwykłych dozwolony
+- [x] organ u przeciwnika tylko przy włączonym przełączniku
 
 Wirusy i szczepionki
-- [ ] cała tabela przykładu czerwonego organu z CLAUDE.md
-- [ ] organ wielokolorowy przyjmuje każdy kolor, uodparniają go dwie dowolne szczepionki
-- [ ] zniszczony organ: 3 karty na stos; zniesienie: 2 karty na stos, organ zostaje
-- [ ] uodpornionego nic nie rusza
-- [ ] zagranie na własny i na cudzy organ
+- [x] cała tabela przykładu czerwonego organu z CLAUDE.md
+- [x] organ wielokolorowy przyjmuje każdy kolor, uodparniają go dwie dowolne szczepionki
+- [x] zniszczony organ: 3 karty na stos; zniesienie: 2 karty na stos, organ zostaje
+- [x] uodpornionego nic nie rusza
+- [x] zagranie na własny i na cudzy organ
 
 Przeszczep
-- [ ] między dwoma innymi graczami (3+ osób)
-- [ ] karty leżące na organie idą razem z nim
-- [ ] uodporniony i zamiana dająca duplikat niedozwolone
-- [ ] zamiana organów tego samego koloru dozwolona, gdy różnią się stanem
-- [ ] daje wygraną innemu graczowi
+- [x] między dwoma innymi graczami (3+ osób)
+- [x] karty leżące na organie idą razem z nim
+- [x] uodporniony i zamiana dająca duplikat niedozwolone
+- [x] zamiana organów tego samego koloru dozwolona, gdy różnią się stanem
+- [x] daje wygraną innemu graczowi
 
 Złodziej
-- [ ] kradnie razem z wirusem lub szczepionką
-- [ ] uodporniony i już posiadany kolor niedozwolone
+- [x] kradnie razem z wirusem lub szczepionką
+- [x] uodporniony i już posiadany kolor niedozwolone
 
 Epidemia
-- [ ] przykład z CLAUDE.md: żółty na żółty, wielokolorowy na czerwony
-- [ ] tylko rozłożenia z maksymalną liczbą przeniesionych wirusów
-- [ ] najwyżej jeden wirus na organ, cel tylko sterylny
-- [ ] wirus bez celu zostaje
-- [ ] może dać wygraną zagrywającemu
-- [ ] dwa wirusy tego samego koloru u mnie (jeden na organie wielokolorowym)
+- [x] przykład z CLAUDE.md: żółty na żółty, wielokolorowy na czerwony
+- [x] tylko rozłożenia z maksymalną liczbą przeniesionych wirusów
+- [x] najwyżej jeden wirus na organ, cel tylko sterylny
+- [x] wirus bez celu zostaje
+- [x] może dać wygraną zagrywającemu
+- [x] dwa wirusy tego samego koloru u mnie (jeden na organie wielokolorowym)
 
 Rękawica
-- [ ] wszyscy inni tracą rękę i w następnej turze tylko dobierają 3 karty
+- [x] wszyscy inni tracą rękę i w następnej turze tylko dobierają 3 karty
 
 Błąd lekarski
-- [ ] zamiana całych ciał z uodpornionymi organami, także z pustym ciałem
-- [ ] może dać wygraną przeciwnikowi
+- [x] zamiana całych ciał z uodpornionymi organami, także z pustym ciałem
+- [x] nigdy nie daje wygranej: przed ruchem nikt nie ma 4 zdrowych organów, a ciała tylko zmieniają właściciela (wcześniej było tu błędnie "może dać wygraną")
 
 Tura i talia
-- [ ] odrzucenie: 7 podzbiorów przy 3 kartach, brak pasowania
-- [ ] terapia bez efektu nie pojawia się na liście ruchów
-- [ ] talia kończy się w trakcie dobierania: tasowanie stosu i dobranie reszty
-- [ ] wygrana sprawdzana u wszystkich graczy po każdym ruchu, przed dobieraniem
+- [x] odrzucenie: 7 podzbiorów przy 3 kartach, brak pasowania
+- [x] terapia bez efektu nie pojawia się na liście ruchów
+- [x] talia kończy się w trakcie dobierania: tasowanie stosu i dobranie reszty
+- [x] wygrana sprawdzana u wszystkich graczy po każdym ruchu, przed dobieraniem
 
 ## Wnioski do zapamiętania
 
