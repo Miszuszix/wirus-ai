@@ -3,6 +3,7 @@
 import math
 import multiprocessing
 import random
+from concurrent.futures import ProcessPoolExecutor
 
 from wirus.bots.simple import RandomBot, RuleBot
 from wirus.engine.game import Game
@@ -62,6 +63,17 @@ def play_batch(job):
     return wins, unfinished
 
 
+def run_jobs(function, jobs, processes):
+    """Wykonuje zadania na kilku procesach, wyniki w kolejności zadań.
+
+    multiprocessing.Pool czeka w nieskończoność, gdy proces padnie. Tutaj
+    dostajemy wtedy od razu błąd BrokenProcessPool.
+    """
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(processes, mp_context=context) as pool:
+        return list(pool.map(function, jobs))
+
+
 def play_match(names, games, seed=0, processes=4):
     """Wiele partii na kilku procesach. Zwraca (wygrane każdego, nierozstrzygnięte).
 
@@ -72,8 +84,7 @@ def play_match(names, games, seed=0, processes=4):
     if parts == 1:
         results = [play_batch(jobs[0])]
     else:
-        with multiprocessing.get_context("spawn").Pool(parts) as pool:
-            results = pool.map(play_batch, jobs)
+        results = run_jobs(play_batch, jobs, parts)
     wins = [sum(result[0][i] for result in results) for i in range(len(names))]
     return wins, sum(result[1] for result in results)
 

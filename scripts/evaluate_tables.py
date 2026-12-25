@@ -8,10 +8,9 @@ Wszystkie mecze idą przez jedną pulę procesów, żeby żaden rdzeń nie czeka
 """
 
 import argparse
-import multiprocessing
 import time
 
-from wirus.bots.arena import confidence_interval, play_batch
+from wirus.bots.arena import confidence_interval, play_batch, run_jobs
 
 CHUNK = 250  # partii w jednym zadaniu
 
@@ -44,10 +43,9 @@ def main():
     start = time.time()
     totals = {}
     unfinished = 0
-    with multiprocessing.get_context("spawn").Pool(args.processes) as pool:
-        for key, wins, not_finished in pool.imap_unordered(run_job, jobs):
-            totals[key] = totals.get(key, 0) + wins
-            unfinished += not_finished
+    for key, wins, not_finished in run_jobs(run_job, jobs, args.processes):
+        totals[key] = totals.get(key, 0) + wins
+        unfinished += not_finished
 
     for bot in args.against:
         print(f"\nReszta stołu: {bot}")

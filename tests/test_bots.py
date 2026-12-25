@@ -1,10 +1,13 @@
 """Boty bez uczenia, liczenie wyników i podgląd partii."""
 
+import os
 import random
+from concurrent.futures.process import BrokenProcessPool
 
+import pytest
 from helpers import B, G, R, Y, body, make_game, organ_card, vac, vir
 
-from wirus.bots.arena import confidence_interval, play_match
+from wirus.bots.arena import confidence_interval, play_match, run_jobs
 from wirus.bots.simple import RuleBot
 from wirus.cli.watch import show_game
 from wirus.engine.moves import DISCARD, PLAY_ORGAN, PLAY_VIRUS
@@ -58,3 +61,9 @@ def test_watch_prints_whole_game(capsys):
     text = capsys.readouterr().out
     assert "Tura 1," in text
     assert "Wygrywa Gracz" in text
+
+
+def test_dead_process_gives_an_error_instead_of_waiting():
+    # Tak zawiesił się trening próbny: proces oceny padł, a program czekał godzinę.
+    with pytest.raises(BrokenProcessPool):
+        run_jobs(os._exit, [1, 1], 2)
