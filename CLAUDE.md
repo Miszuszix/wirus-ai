@@ -5,7 +5,7 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
 
-**Aktualny etap: 0 ukończony (2026-12-25). Następny: etap 1, czeka na zgodę Adriana. Kodu jeszcze nie ma.**
+**Aktualny etap: 1 ukończony (2026-12-25). Następny: etap 2 (silnik), czeka na zgodę Adriana. Logiki gry jeszcze nie ma.**
 
 ## Jak czytać ten plik
 
@@ -29,6 +29,8 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 - Pracujemy etapami. Nie zaczynaj kolejnego etapu bez zgody Adriana. [P]
 - Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Uwagi o strategii"). [A]
 - Gdy zapadnie nowa decyzja, zaktualizuj ten plik, w tym linię "Aktualny etap". [P]
+- **Po każdej małej zmianie w kodzie Claude sam robi commit, bez pytania i bez pusha**, żeby dało się wrócić do poprzedniej wersji. [A]
+- Notatki robocze Claude'a są w `docs/`, zacznij od `docs/README.md`. Claude prowadzi je sam i dba o ich aktualność. [A]
 
 ## Kontekst
 
@@ -274,9 +276,11 @@ Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PP
 uv run python -c "import sys, torch, gymnasium, sb3_contrib; print(sys.version.split()[0], torch.cuda.is_available(), 'OK')"
 ```
 
-### Etap 1: struktura plików i katalogów
+### ✅ Etap 1: struktura plików i katalogów
 
-Same katalogi i puste pliki, bez logiki gry. Propozycja do akceptacji [P]:
+**Ukończony 2026-12-25**, `uv run pytest` działa. [S]
+
+Same katalogi i puste pliki, bez logiki gry:
 
 ```
 wirus-ai/
@@ -284,6 +288,7 @@ wirus-ai/
   README.md
   .gitignore          # .venv, modele, logi
   pyproject.toml
+  docs/               # notatki robocze Claude'a
   src/wirus/
     engine/           # karty, stan gry, legalne ruchy, efekty
     bots/             # losowy, regułowy, później model
@@ -343,4 +348,6 @@ wirus-ai/
 
 ## Pytania otwarte
 
-Brak. Nowe wątpliwości co do zasad dopisuj tutaj i pytaj Adriana, zanim powstanie kod.
+Nowe wątpliwości co do zasad dopisuj tutaj i pytaj Adriana, zanim powstanie kod.
+
+- **Pusta talia i pusty stos naraz.** Możliwe tylko teoretycznie, przy 6 graczach, gdy prawie wszystkie karty leżą na stole. [W] Propozycja: gracz dobiera tyle, ile jest, i gra dalej. [P] Do ustalenia przed etapem 7, silnika 1 na 1 nie dotyczy.
