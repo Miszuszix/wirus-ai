@@ -4,12 +4,10 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- Etapy 0 i 1 ukończone. Logiki gry jeszcze nie ma.
-- Tryb samodzielny przygotowany, **czeka na sygnał startu od Adriana**.
-- **Priorytet Adriana: dobra gra 1 na 1.** Kolejność etapów: 2, 3, 4, 5, 6, 8 (2 graczy), potem 7 i 8 (3-6 graczy). Termin: 2026-12-25, 10:00.
-- Pierwszy krok po sygnale: włączyć `request_keep_awake` i budzik co godzinę (po restarcie laptopa ich nie ma), potem etap 2, plik `cards.py` z testami.
-- Zadania w tle: brak. Najlepszy model: brak.
-- Kolejność w etapie 2: karty i talia, ciało i stany organów, wirusy i szczepionki, terapie, tura i dobieranie, lista legalnych ruchów, wygrana.
+- Sesja samodzielna trwa od 2:33, termin 10:00. Budzik co godzinę i blokada usypiania włączone.
+- Etapy 2, 3 i 4 zrobione (etap 2 czeka na wynik przeglądu kodu). Trwa etap 5.
+- W tle: trening `etap5-a` (start 2:47, 40 minut), log w `runs/etap5-a/log.txt`. Wznowienie: `uv run python -m wirus.rl.train --name etap5-a --minutes 30 --resume`.
+- Równolegle: granie w terminalu (etap 6) i doradca (etap 8).
 
 ## 2026-12-25
 
@@ -26,5 +24,10 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 | Data | Co | Wynik |
 |---|---|---|
-| - | partie losowe na sekundę (etap 3) | do zmierzenia |
-| - | kroki treningu na sekundę (etap 4) | do zmierzenia |
+| 12-25 | etap 2: losowe partie 1 na 1 z kontrolą niezmienników po każdym ruchu | 10 000 bez błędu, 21 s na 4 procesach, średnio 115 tur |
+| 12-25 | to samo dla 3 i 6 graczy | po 1000 bez błędu |
+| 12-25 | losowe partie bez kontroli, 1 proces | ok. 500/s |
+| 12-25 | etap 3: regułowy z losowym | 99,6% (95%: 99,4-99,7), 5000 partii |
+| 12-25 | etap 3: zapis podglądu sprawdzony niezależnym skryptem | 260 partii, 16 862 ruchy, zero niezgodności |
+| 12-25 | etap 4: szybkość treningu, 16 środowisk, 4 wątki | ok. 3000 kroków/s, ok. 15 kroków na partię |
+| 12-25 | próba `proba1`, 1 minuta, 180 tys. kroków | 99,4% z losowym, 39,7% z regułowym (1000 partii) |

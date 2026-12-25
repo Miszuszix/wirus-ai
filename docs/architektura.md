@@ -1,6 +1,6 @@
 # Architektura
 
-Moduły poza `__init__.py` to plan, nie stan. Aktualizuj ten plik w tym samym commicie, w którym powstaje moduł. Odejście od planu jest w porządku, jeśli powód trafi do [decyzje.md](decyzje.md).
+Aktualizuj ten plik w tym samym commicie, w którym powstaje moduł. Odejście od planu jest w porządku, jeśli powód trafi do [decyzje.md](decyzje.md).
 
 ## Kierunek zależności
 
@@ -15,19 +15,30 @@ Strzałka znaczy "może importować", także z pominięciem środkowych. Nigdy w
 - `rl`: tłumaczy stan gry na liczby i z powrotem. Zasad gry tu nie ma.
 - `cli`: tylko wyświetlanie i wczytywanie.
 
-## Plan plików silnika (etap 2)
+## Pliki
 
 | Plik | Zawartość |
 |---|---|
-| `cards.py` | kolory, rodzaje kart, budowa talii 68 kart |
-| `state.py` | organ z leżącymi kartami, ciało, gracz, stan partii |
-| `moves.py` | opis ruchu i lista legalnych ruchów |
-| `game.py` | rozdanie, wykonanie ruchu, dobieranie, wygrana |
+| `engine/cards.py` | kolory, rodzaje kart, budowa talii 68 kart |
+| `engine/body.py` | ciało gracza, stany organów, dopasowanie kolorów |
+| `engine/moves.py` | opis ruchu i lista legalnych ruchów |
+| `engine/effects.py` | co ruch robi ze stołem (bez rąk i talii) |
+| `engine/game.py` | partia, widok gracza (`PlayerView`), kopia, losowanie nieznanych kart (`sample_game`), niezmienniki |
+| `bots/simple.py` | bot losowy i regułowy |
+| `bots/arena.py` | wiele partii na kilku procesach, przedział ufności, bot z nazwy |
+| `rl/actions.py` | ruch <-> numery akcji, `Decision` (wybór w kilku krokach) |
+| `rl/observation.py` | widok gracza -> wejście sieci |
+| `rl/env.py` | środowisko gymnasium z przeciwnikami w środku |
+| `rl/train.py`, `rl/plot.py` | trening z curriculum, wykres postępów |
+| `rl/model_bot.py` | sieć w numpy: bot i ocena sytuacji, eksport z sb3 |
+| `cli/text.py` | opis stołu i ruchów po polsku |
+| `cli/watch.py`, `cli/match.py` | podgląd partii, mecz na wiele partii |
+| `scripts/` | długie sprawdziany: silnik na losowych partiach, niezależna kontrola zapisu |
 
 ## Ustalenia, których pilnować
 
 - Gracze to lista, bez skrótów typu "ja" i "przeciwnik", także w trybie 1 na 1.
-- Legalność ruchu ustala jedno miejsce (`moves.py`). Boty, maska dla PPO i terminal korzystają z tej samej listy.
+- Legalność ruchu ustala jedno miejsce (`engine/moves.py`). Boty, maska dla PPO i terminal korzystają z tej samej listy.
 - Bot nie dostaje pełnego stanu, tylko widok gracza: ciała wszystkich, własna ręka, karty, które widział. Inaczej podglądałby ręce i talię.
 - Przełącznik "organ u przeciwnika" to ustawienie partii, domyślnie wyłączone.
 - Silnik musi umieć skopiować stan i podmienić nieznane karty, bo doradca (etap 8) rozgrywa z niego symulacje.

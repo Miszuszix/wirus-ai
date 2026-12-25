@@ -12,6 +12,30 @@ Szablon:
 - Jak zmienić: <plik lub ustawienie>, <czy trzeba uczyć model od nowa>
 ```
 
+## D4. Trening: ustawienia i przeciwnicy (2026-12-25, etap 5)
+
+- Decyzja: fazy losowy -> regułowy -> self-play. Następna faza zaczyna się po 90% wygranych z losowym, a potem 45% z regułowym. W self-play przeciwnikiem jest w 30% partii bot regułowy, w 35% najnowsza wersja modelu, w 35% jedna z 12 ostatnich.
+- Dlaczego: sam self-play potrafi kręcić się w kółko, a bot regułowy jest stałym punktem odniesienia.
+- Odrzucone możliwości: curriculum po kartach (niepotrzebne, trening na pełnej talii ruszył od razu).
+- Jak zmienić: `opponents_for` i `NEXT_PHASE_AT` w `src/wirus/rl/train.py`, trzeba uczyć od nowa.
+
+## D3. Stan, akcje i nagroda (2026-12-25, etap 4)
+
+- Decyzja:
+  - Nagroda tylko za wynik: +1 wygrana, -1 przegrana, 0 w trakcie i po przekroczeniu limitu 400 tur.
+  - 437 akcji. Przeszczep i Epidemia są wybierane w kilku krokach, reszta w jednym.
+  - 391 liczb na wejściu: stół, moja ręka, jaka część każdej karty jest jeszcze niewidoczna, wielkość talii i stosu, wybór w toku.
+  - Sieć dostaje policzone karty (to, co gracz może policzyć sam) i liczbę zdrowych organów (wynika wprost ze stołu). Niczego o tym, co jest dobre.
+- Dlaczego: nagroda za organy podpowiadałaby strategię, a Epidemia ma za dużo wariantów na osobne akcje.
+- Odrzucone możliwości: osobna akcja na każdą kombinację, nagrody pośrednie.
+- Jak zmienić: `src/wirus/rl/actions.py`, `observation.py`, `env.py`. Każda zmiana rozmiaru lub znaczenia wymaga uczenia od nowa.
+
+## D2. Drobne ustalenia w silniku (2026-12-25, etap 2)
+
+- Decyzja: karta to liczba 0-19, ciało to lista 5 miejsc. Za "terapię bez efektu" (nie ma jej na liście ruchów) uznaję też: Przeszczep dwóch identycznych organów, Błąd lekarski przy identycznych ciałach i Rękawicę, gdy nikt inny nie ma kart. Rozłożenia Epidemii, które dają identyczny stół, liczą się jako jeden ruch.
+- Dlaczego: prosto i szybko, a zagranie takiej karty wychodzi na to samo co odrzucenie. Jedyna różnica: zagraną kartę widzą wszyscy, a odrzuconej nie.
+- Jak zmienić: `src/wirus/engine/moves.py`, model można dalej używać.
+
 ## D1. Tylko obecne biblioteki (2026-12-25, przed etapem 2)
 
 - Decyzja: wykresy z matplotlib, logi treningu do CSV, terminal na zwykłym `print` i `input`.
