@@ -1,4 +1,4 @@
-# Raport z sesji 2026-12-25 (2:33 - 6:55)
+# Raport z sesji 2026-12-25 (2:33 - 6:50)
 
 Gra 1 na 1 jest gotowa: silnik, boty, wytrenowany model, granie w terminalu i doradca. Gry dla 3-6 graczy (etap 7) nie zaczynałem, tak jak ustaliliśmy na tę sesję.
 
