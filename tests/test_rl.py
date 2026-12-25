@@ -10,12 +10,11 @@ from helpers import B, G, R, W, Y, body, make_game, organ_card, vac, vir
 from wirus.engine.cards import CARD_COUNTS, EPIDEMIC, TRANSPLANT
 from wirus.engine.effects import apply_to_bodies, copy_bodies
 from wirus.engine.game import Game, sample_game
-from wirus.engine.moves import DRAW, PLAY_VIRUS, Move
+from wirus.engine.moves import DRAW, Move
 from wirus.rl.actions import NUM_ACTIONS, Decision, move_path
 from wirus.rl.env import WirusEnv
 from wirus.rl.model_bot import NumpyNet
 from wirus.rl.observation import OBSERVATION_SIZE, encode
-from wirus.rl.seats import copy_to_other_seats
 from wirus.rl.symmetry import color_order, recolor_view
 
 
@@ -229,50 +228,3 @@ def test_env_with_many_players():
     env.set_tables(((4, 1.0),))
     env.reset()
     assert env.game.num_players == 4
-
-
-def random_network(rng):
-    """Macierze przypadkowej sieci: polityka (3 warstwy) w układzie (wyjście, wejście)."""
-    sizes = [OBSERVATION_SIZE, 32, 32, NUM_ACTIONS]
-    arrays = {}
-    for i in range(3):
-        arrays[f"policy_w{i}"] = rng.normal(size=(sizes[i + 1], sizes[i])).astype(np.float32)
-        arrays[f"policy_b{i}"] = rng.normal(size=sizes[i + 1]).astype(np.float32)
-    return arrays
-
-
-def test_copied_seats_treat_every_opponent_alike(tmp_path):
-    arrays = random_network(np.random.default_rng(2))
-    np.savez(tmp_path / "before.npz", **arrays)
-    copy_to_other_seats([arrays["policy_w0"]], arrays["policy_w2"], arrays["policy_b2"])
-    np.savez(tmp_path / "after.npz", **arrays)
-    before, after = NumpyNet(tmp_path / "before.npz"), NumpyNet(tmp_path / "after.npz")
-
-    # 1 na 1: dokładnie te same oceny co przed kopiowaniem
-    game = Game(2, random.Random(5))
-    while game.winner is None and game.turns < 100:
-        decision = Decision(game.view(game.current))
-        observation, options = encode(decision), decision.options()
-        assert np.allclose(before.logits(observation)[options], after.logits(observation)[options])
-        game.play(game.legal_moves()[-1])
-
-    # 4 graczy: przesadzenie przeciwników nie zmienia oceny ruchu na danego z nich
-    mine, a, b, c = body(R=()), body(G=()), body(B=(vac(B),), W=(vir(Y),)), body(Y=())
-    hand = [vir(G), vir(B), vir(Y)]
-    others = [[organ_card(R)]] * 3
-    scores = []
-    for seats in ([a, b, c], [c, a, b]):
-        game = make_game([mine, *seats], [hand, *others], current=0)
-        view = game.view(0)
-        decision = Decision(view)
-        logits = after.logits(encode(decision))
-        found = {}
-        for path, move in decision.candidates:
-            if move.kind == PLAY_VIRUS:
-                target, color = move.targets[0]
-                name = "abc"[[a, b, c].index(view.bodies[target])] if target else "ja"
-                found[(move.cards, name, color)] = logits[path[0]]
-        scores.append(found)
-    assert scores[0].keys() == scores[1].keys() and len(scores[0]) >= 4
-    for key, value in scores[0].items():
-        assert np.isclose(value, scores[1][key], atol=1e-3)

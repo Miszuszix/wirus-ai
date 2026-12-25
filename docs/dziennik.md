@@ -6,8 +6,8 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 - **Etap 7 w toku** (start na sygnał Adriana 2026-12-25 ok. 13:45). Limit etapu: 4 podejścia, 10 godzin treningu.
 - Gotowe: losowa liczba graczy w środowisku, `train.py --big-tables`, `scripts/evaluate_tables.py`, `scripts/check_advisor.py`, `play --players N`.
-- W tle: próba 2 x 6 minut `proba7-kopia` i `proba7-bez`, limit 12 minut. Pytanie: czy start z wagami przeciwnika 1 skopiowanymi na miejsca 2-5 (`--copy-seats`) uczy się szybciej.
-- Następny krok: wybrać wariant startu, uruchomić właściwy trening `etap7-a` przez `scripts/train.sh`.
+- W tle: `etap7-a` (podejście 1), start 15:20, 150 minut, limit 165. Log: `runs/etap7-a/log.txt`.
+- Następny krok: wybrać najlepszy z ostatnich zapisów (`scripts/evaluate_tables.py`), porównać 1 na 1 z `najlepszy.npz`, potem doradca dla 3-6 osób.
 - Najlepszy model 1 na 1: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz`. Tylko on jest w gicie.
 
 ## Etap 7
@@ -24,6 +24,13 @@ Punkt wyjścia, model 1 na 1 przy większym stole (2000 partii na wynik):
 - Silnik: po 3000 losowych partii dla 3, 4, 5 i 6 graczy z kontrolą niezmienników, zero błędów.
 - Model 1 na 1 atakuje prawie tylko gracza na miejscu 1 (757 z 794 ataków przy 6 osobach), bo innych miejsc nigdy nie widział.
 - Samo skopiowanie wag na miejsca 2-5, bez uczenia, pogarsza grę (4 osoby, regułowi: 27,4% -> 11,7%, 3000 partii). Gry 1 na 1 nie zmienia.
+- Próba 2 x 6 minut (po 0,5 mln kroków, stoły 2-6, ocena 2500 partii z regułowymi): start z kopiowaniem wag jest wyraźnie gorszy, więc usunięty z kodu.
+
+| Start | 2 | 3 | 4 | 5 | 6 graczy |
+|---|---|---|---|---|---|
+| zwykły | 71,0% | 36,1% | 31,9% | 23,8% | 18,5% |
+| z kopiowaniem | 70,8% | 29,6% | 13,5% | 9,3% | 8,7% |
+
 - Pierwsza próba treningu wisiała 75 minut i nie dała wyniku: w jej trakcie zmieniłem nazwę funkcji w `arena.py`, procesy oceny padły, a `multiprocessing.Pool` czekał bez końca. Teraz pada z błędem, a długie treningi startują przez `scripts/train.sh` (kopia kodu, limit czasu).
 
 ## Podejścia do treningu (etap 5)

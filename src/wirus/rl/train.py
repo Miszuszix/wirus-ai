@@ -32,7 +32,6 @@ from wirus.bots.arena import play_match
 from wirus.rl.model_bot import export_model
 from wirus.rl.parallel import ParallelWirusEnv
 from wirus.rl.plot import plot_progress
-from wirus.rl.seats import copy_to_other_seats
 
 PHASES = ("losowy", "regułowy", "self-play")
 # Próg wygranych w szybkiej ocenie, po którym zaczyna się następna faza
@@ -103,9 +102,6 @@ def parse_args():
     parser.add_argument("--big-tables", action="store_true", help="stoły 3-6 osób")
     parser.add_argument(
         "--stage-minutes", type=float, default=15, help="ile minut na każdy rozmiar stołu 3-6"
-    )
-    parser.add_argument(
-        "--copy-seats", action="store_true", help="na start skopiuj wagi przeciwnika 1 na 2-5"
     )
     return parser.parse_args()
 
@@ -191,14 +187,6 @@ def main():
         if source_dir is not None:
             source_model = MaskablePPO.load(source_dir / "latest.zip", device="cpu")
             model.policy.load_state_dict(source_model.policy.state_dict())
-        if args.copy_seats:
-            network = model.policy.mlp_extractor
-            with torch.no_grad():
-                copy_to_other_seats(
-                    [network.policy_net[0].weight, network.value_net[0].weight],
-                    model.policy.action_net.weight,
-                    model.policy.action_net.bias,
-                )
         if state["big_tables"]:
             # Modele 1 na 1 nie umieją grać przy większym stole, więc pula
             # przeciwników zaczyna się od nowa.
