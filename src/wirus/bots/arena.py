@@ -46,7 +46,8 @@ def play_game(bots, rng, max_turns=MAX_TURNS, on_move=None):
     return game.winner
 
 
-def _play_batch(job):
+def play_batch(job):
+    """Partie o podanych ziarnach w jednym procesie. job: (nazwy botów, ziarna)."""
     names, seeds = job
     wins = [0] * len(names)
     unfinished = 0
@@ -69,10 +70,10 @@ def play_match(names, games, seed=0, processes=4):
     parts = max(1, min(processes, games))
     jobs = [(names, range(seed + i, seed + games, parts)) for i in range(parts)]
     if parts == 1:
-        results = [_play_batch(jobs[0])]
+        results = [play_batch(jobs[0])]
     else:
         with multiprocessing.get_context("spawn").Pool(parts) as pool:
-            results = pool.map(_play_batch, jobs)
+            results = pool.map(play_batch, jobs)
     wins = [sum(result[0][i] for result in results) for i in range(len(names))]
     return wins, sum(result[1] for result in results)
 
