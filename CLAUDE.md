@@ -1,0 +1,346 @@
+# wirus-ai
+
+AI uczące się grać w grę karcianą **Wirus!** (Muduko / Tranjis Games) metodą PPO z curriculum learningiem.
+Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ruch i pokazuje statystyki.
+
+Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
+
+**Aktualny etap: 0 ukończony (2026-12-25). Następny: etap 1, czeka na zgodę Adriana. Kodu jeszcze nie ma.**
+
+## Jak czytać ten plik
+
+| Znacznik | Znaczenie |
+|---|---|
+| **[A]** | ustalił lub potwierdził Adrian |
+| **[I]** | wynika z instrukcji gry |
+| **[S]** | sprawdzone (w repo, w PyPI, w dokumentacji) |
+| **[W]** | wniosek Claude'a z powyższych, nie potwierdzony osobno |
+| **[P]** | propozycja Claude'a, do zmiany lub akceptacji |
+
+Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adriana**.
+
+## Zasady pracy dla Claude'a
+
+- **Niczego nie zakładaj.** Jeśli czegoś nie ma w tym pliku, zapytaj. [A]
+- Claude pisze kod, Adrian go czyta i zadaje pytania. [A]
+- Adrian zna podstawy Pythona [A], więc kod ma być prosty: bez sprytnych skrótów, z komentarzem przy nieoczywistych miejscach. [P]
+- **Nazwy w kodzie po angielsku, komentarze po polsku.** [A]
+- Rozmowa po polsku, luźno i bezpośrednio. Wyraźnie oddzielaj to, co sprawdzone, od domysłów. [A]
+- Pracujemy etapami. Nie zaczynaj kolejnego etapu bez zgody Adriana. [P]
+- Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Uwagi o strategii"). [A]
+- Gdy zapadnie nowa decyzja, zaktualizuj ten plik, w tym linię "Aktualny etap". [P]
+
+## Kontekst
+
+- Projekt dla siebie, bez terminu. [A]
+- Inspiracja: filmik, w którym ktoś nauczył model prowadzić auto w programie, używając uczenia maszynowego, curriculum learningu i prawdopodobnie PPO. Adrian zakładał, że to Unity; nie zostało to sprawdzone, linku nie ma. [A]
+- Początkowo miała to być gra typu makao. Ostatecznie wybrany został Wirus!. [A]
+- Adrian zwykle gra przy stole z ludźmi, 2026-12-24/25 grali w 6 osób. [A]
+
+### Co Adrian już umie
+
+Cała jego wiedza o AI pochodzi z dwóch repo ze studiów [A]. Zawartość sprawdzona w kodzie [S]:
+
+- **https://github.com/Miszuszix/Sise** (Java): układanka przesuwna, algorytmy BFS, DFS (limit głębokości 20) i A* z heurystykami Hamminga i Manhattan. Klasy `State`, `Node`, `Graph`, `Main`.
+- **https://github.com/Miszuszix/Sise-neurony** (Java, DeepLearning4j): perceptron wielowarstwowy do regresji. 2 wejścia, jedna warstwa ukryta (domyślnie 10 neuronów, ReLU), 2 wyjścia, strata MSE, optymalizator Adam, standaryzacja danych. Trening na danych statycznych, test na dynamicznych.
+- Zna też RRT. [A]
+
+Co się przenosi [W]: stan gry i lista legalnych ruchów (jak `State` i `generatePossibleMoves`), sieć MLP, epoki, batch, learning rate, Adam.
+Co jest nowe [W]: uczenie ze wzmocnieniem. Nie ma poprawnych odpowiedzi w danych, sieć uczy się z nagrody za wynik partii.
+
+## Zasady gry
+
+### Talia: 68 kart [I], liczby terapii sprawdzone przez Adriana na prawdziwej talii [A]
+
+| Rodzaj | czerwony | zielony | niebieski | żółty | wielokolorowy | Razem |
+|---|---|---|---|---|---|---|
+| Organ | 5 (serce) | 5 (żołądek) | 5 (mózg) | 5 (kość) | 1 | 21 |
+| Wirus | 4 | 4 | 4 | 4 | 1 | 17 |
+| Szczepionka | 4 | 4 | 4 | 4 | 4 | 20 |
+
+| Terapia | Sztuk |
+|---|---|
+| Przeszczep | 3 |
+| Złodziej organów | 3 |
+| Epidemia | 2 |
+| Rękawica lateksowa | 1 |
+| Błąd lekarski | 1 |
+| **Razem** | **10** |
+
+W pudełku są też czyste karty na własne zasady [I]. Nie wliczają się do 68 kart i nie używamy ich [W].
+
+### Przygotowanie i cel
+
+- 2-6 graczy, każdy dostaje 3 karty. [I]
+- Zaczyna losowy gracz. [A]
+- Wygrywa ten, kto pierwszy ma **4 zdrowe organy, każdy inny**. Zdrowy = sterylny, zaszczepiony lub uodporniony, czyli bez wirusa. [I]
+- Organ wielokolorowy liczy się jako jeden z czterech. Ciało może mieć 5 organów, jeśli jeden jest wielokolorowy; do wygranej wystarczą 4 zdrowe. [I]
+- Wygrana następuje **natychmiast, także w cudzej turze** (np. ktoś Przeszczepem da komuś czwarty zdrowy organ). [A]
+- Dwóch graczy nie może wygrać jednocześnie. Przeszczep, Złodziej i Błąd lekarski tylko przenoszą organy między dwoma graczami, a przed ruchem żaden z nich nie miał 4 zdrowych, więc razem mają najwyżej 6. Epidemia innym tylko psuje organy, a pozostałe karty zmieniają jedno ciało. [W]
+
+### Tura
+
+1. **Zagraj 1 kartę ALBO odrzuć od 1 do 3 kart.** Nie da się spasować. [I, A]
+2. Dobierz do 3 kart. [I]
+3. Tura następnego gracza. [I]
+
+**Koniec talii:** stos odrzuconych jest **tasowany** i staje się nową talią. [A] (Instrukcja mówi, żeby tylko odwrócić stos bez tasowania. Gramy z tasowaniem.)
+Jeśli talia skończy się w trakcie dobierania, tasujemy stos i dobieramy resztę. [W]
+
+### Organy
+
+- **Na start kładziesz je tylko w swoim ciele.** [A] Instrukcja nie zabrania wprost położenia organu u przeciwnika, więc w silniku jest to przełącznik, domyślnie wyłączony (patrz "Ustalenia techniczne").
+- Nie możesz mieć dwóch takich samych organów. [I]
+
+### Wirusy i szczepionki
+
+- **Można je zagrywać i na swoje, i na cudze organy.** [A]
+- Karta kładziona **na organ** musi pasować do koloru organu. Wielokolorowy wirus i wielokolorowa szczepionka pasują do każdego organu, a do wielokolorowego organu pasuje każdy wirus i każda szczepionka. [I]
+- Karta, która **znosi się** z kartą leżącą na organie, musi pasować do koloru organu albo leżąca karta musi być wielokolorowa (szczegóły pod tabelą). [I, A]
+
+| Stan organu | Zagrany wirus | Zagrana szczepionka |
+|---|---|---|
+| sterylny | staje się zarażony | staje się zaszczepiony |
+| zarażony (1 wirus) | organ zniszczony, wszystkie 3 karty na stos | wyleczony, wirus i szczepionka na stos |
+| zaszczepiony (1 szczepionka) | szczepionka zniszczona, obie karty na stos, organ sterylny | staje się uodporniony |
+| uodporniony (2 szczepionki) | niedozwolone | niedozwolone |
+
+[I]
+
+- Położona karta nie zmienia koloru wielokolorowego organu. [I]
+- **Wielokolorowy organ uodparniają dowolne dwie szczepionki**, także w tym samym kolorze albo wielokolorowe. [A] (Instrukcja pisze o "dwóch różnych".)
+- **Wielokolorowego wirusa leczy dowolna szczepionka**, a **wielokolorową szczepionkę niszczy dowolny wirus**, na organie każdego koloru. [I, A]
+- **Druga taka sama karta** (drugi wirus niszczący organ, druga szczepionka uodparniająca) jest kładziona na organ, a nie na leżącą kartę, więc musi pasować do **koloru organu** albo być wielokolorowa. [A dla wirusa; W dla szczepionki, z tej samej zasady]
+
+Przykład: zwykły czerwony organ, na którym leży już jedna karta. Co można zagrać?
+
+| Leży na organie | Wirus | Szczepionka |
+|---|---|---|
+| czerwony wirus | czerwony, wielokolorowy (niszczy organ) | czerwona, wielokolorowa (leczy) |
+| wielokolorowy wirus | czerwony, wielokolorowy (niszczy organ) | **dowolna** (leczy) |
+| czerwona szczepionka | czerwony, wielokolorowy (niszczy szczepionkę) | czerwona, wielokolorowa (uodparnia) |
+| wielokolorowa szczepionka | **dowolny** (niszczy szczepionkę) | czerwona, wielokolorowa (uodparnia) |
+
+### Terapie
+
+Działają od razu, potem idą na stos odrzuconych. [I]
+
+- **Przeszczep:** zamienia dwa organy między **dowolnymi dwoma graczami, także dwoma innymi niż zagrywający**. [A] Organy przechodzą razem z leżącymi na nich kartami. [W] Kolor i stan nie mają znaczenia, ale żaden nie może być uodporniony i nikt nie może po zamianie mieć dwóch takich samych organów. [I]
+- **Złodziej organów:** kradniesz organ innego gracza do swojego ciała, sterylny, zaszczepiony lub zarażony. Nie uodporniony i nie taki, jaki już masz. [I]
+- **Epidemia:** przenosisz swoje wirusy na organy innych graczy. [I]
+  - Cel musi być sterylny (nie zaszczepiony, nie zarażony, nie uodporniony) i pasować kolorem do wirusa. [I, A]
+  - **Musisz przenieść największą możliwą liczbę wirusów.** Rozłożenie, przy którym zostaje u ciebie wirus, choć inne przeniosłoby więcej, jest niedozwolone. Wybierasz tylko spośród rozłożeń przenoszących maksimum. [A]
+  - Przykład: masz wirusa żółtego i wielokolorowego na dwóch organach, a przeciwnik ma sterylny żółty i czerwony. Żółty musi iść na żółty, a wielokolorowy na czerwony. [A]
+  - Wirus, który nie ma dokąd iść, zostaje u ciebie, a kartę nadal wolno zagrać. [A]
+  - Na jeden organ trafia najwyżej jeden wirus, bo po pierwszym nie jest już sterylny. [W]
+- **Rękawica lateksowa:** wszyscy inni odrzucają całą rękę. W swojej najbliższej turze tylko dobierają 3 karty i nic nie zagrywają. [I]
+- **Błąd lekarski:** zamieniasz całe swoje ciało z ciałem innego gracza, razem z wirusami, szczepionkami i uodpornionymi organami. Ciało może być puste. [I]
+- **Terapia bez efektu** (np. Epidemia bez wirusów): teoretycznie wolno ją zagrać, ale wychodzi na to samo co odrzucenie. [A] W silniku nie robimy z tego osobnego ruchu, zostaje odrzucenie. [P]
+
+### Co widać, a czego nie
+
+| Informacja | Widoczna? |
+|---|---|
+| Ciała wszystkich graczy | tak [I] |
+| Własna ręka | tak [I] |
+| Ręce innych | nie [W] |
+| Zagrane terapie | tak, widać, że zeszły [A] |
+| Karty ze zniszczonego organu | tak [A] |
+| Wirus i szczepionka, które się zniosły | tak, bo leżały na stole [W] |
+| Karty odrzucone z ręki przez innych | nie [A] |
+| Karty innych odrzucone przez Rękawicę | nie [A] |
+| Karty, które sam odrzuciłem lub straciłem | tak, znam je [A] |
+
+- Stos odrzuconych leży rewersem do góry i nie wolno go przeglądać. [A]
+- Bot dostaje tylko to, co widziałby gracz na jego miejscu. Może liczyć karty, które widział. [W]
+- Po przetasowaniu znane odrzucone karty wracają do talii, więc liczenie trzeba wtedy zaktualizować. [W]
+
+### Uwagi o strategii (wiedza Adriana, NIE wpisywać do nagrody ani sieci)
+
+- Można zaszczepić cudzy organ, żeby go potem ukraść. [A]
+- Wielokolorowe organy wydają się mieć wartość dopiero pod koniec gry. [A]
+- Instrukcja radzi jak najszybciej uodparniać organy. [I]
+
+Przydadzą się do porównania z tym, co odkryje AI.
+
+## Co ma powstać
+
+Wszystko poniżej: [A]
+
+1. Granie z botem w terminalu.
+2. Wykresy postępów uczenia.
+3. Podgląd, jak boty grają ze sobą.
+4. **Doradca przy stole:** Adrian podaje liczbę graczy (2-6), swoje karty i ruchy wszystkich przy stole, a dostaje najlepszy ruch ze swoich 3 kart.
+5. Przy każdym ruchu szansa wygranej i statystyki wyjaśniające, dlaczego jest najlepszy.
+
+Graficznego interfejsu nie wybrał. [A]
+
+### Ograniczenia, o których trzeba pamiętać [W]
+
+- Szansa wygranej będzie **szacunkiem**: rozgrywamy wiele symulowanych partii z wylosowanymi nieznanymi kartami i liczymy wygrane. Zakłada to, że przeciwnicy grają jak bot, a ludzie mogą grać inaczej.
+- Sieć nie wyjaśni ruchu słowami. "Dlaczego" to porównanie ruchów: szansa wygranej, typowa liczba zdrowych organów po kilku turach, jak często przeciwnik psuje dane zagranie.
+- Gra ma dużo losowości, bot nigdy nie będzie wygrywał zawsze.
+- Wynik oceniamy względem liczby graczy. Przy równych graczach średnia wygranych to 1/n: 50% w 2 osoby, ok. 17% w 6 osób.
+
+## Ustalenia techniczne
+
+- Python, terminal, bez Unity.
+- Uczenie: `gymnasium` jako środowisko, `MaskablePPO` z `sb3-contrib`. PPO nie piszemy od zera. [P]
+- **Maskowanie akcji:** sieć wybiera tylko z legalnych ruchów. [P]
+- Mała sieć MLP, trening na procesorze. [P]
+- Czas treningu nieznany, zmierzymy go, gdy będzie silnik.
+- Gracze od początku trzymani jako **lista**, żeby przejście na 3+ osób nie wymagało pisania silnika od nowa. [P]
+- Docelowo **jeden model dla 2-6 graczy**: miejsca na 5 przeciwników, puste wyzerowane i wyłączone maską. Jeśli będzie słaby przy którejś liczbie, dotrenujemy osobno. [P]
+- Silnik gry nie zależy od bibliotek AI. [P]
+- **Rezerwacja miejsc w sieci od pierwszego treningu**, żeby rozbudowa nie zmieniała jej rozmiaru: [A]
+  - wejścia i wyjścia na 5 przeciwników, także przy treningu 1 na 1;
+  - wyjścia na ruch "połóż organ u gracza X", zablokowane maską.
+- **Przełącznik "organ u przeciwnika":** domyślnie wyłączony. [A] Po włączeniu trzeba model douczyć, bo zablokowanych ruchów nigdy nie próbował i na początku ocenia je przypadkowo. [W]
+  - Możliwe zastosowania [W]: dać przeciwnikowi organ, żeby Epidemia miała gdzie przenieść wirusa, albo rozbudować jego ciało przed Błędem lekarskim.
+- Losowość zawsze z podanym ziarnem (seed), żeby dało się odtworzyć partię. [P]
+
+Kodowanie stanu, lista akcji i nagroda **nie są jeszcze zaprojektowane**. Ustalimy je w etapie 4.
+
+### Sprzęt i narzędzia [A]
+
+- Omarchy 4.6.3-1 (Linux oparty na Arch [W])
+- AMD Ryzen 5 4500U, 6 rdzeni; zintegrowana grafika, bez NVIDIA
+- 7,11 GiB RAM. Mało, więc uważać na liczbę równoległych środowisk przy treningu. [W]
+- Systemowy Python 3.15.3; można używać `uv`
+- PyCharm
+- Prywatne repo GitHub o nazwie `wirus-ai`
+
+### Wersja Pythona: 3.13 przez uv [P]
+
+Sprawdzone w PyPI 2026-12-25 [S]:
+
+| Pakiet | Wersja | Deklarowane wersje Pythona |
+|---|---|---|
+| stable-baselines3 | 2.9.2 | 3.10-3.13 |
+| sb3-contrib | 2.9.2 | 3.10-3.13 |
+| gymnasium | 1.4.0 | 3.10-3.14 |
+| torch | 2.16.0 | 3.11-3.15 |
+| numpy | 2.5.5 | 3.12-3.15 |
+| matplotlib | 3.11.2 | 3.11-3.14 |
+| pytest | 9.2.0 | 3.10-3.15 |
+
+Systemowego 3.15 nie deklarują stable-baselines3, sb3-contrib, gymnasium ani matplotlib. Może zadziałać, ale nie ma po co ryzykować. 3.13 deklarują wszystkie. Systemowego Pythona nie ruszamy.
+
+Ten zestaw (Python 3.13.18, wersje z tabeli, torch z PyPI) zainstalował się w środowisku Claude'a i przeszedł krótki próbny trening `MaskablePPO` na procesorze. [S] Na laptopie Adriana działa ten sam zestaw z Pythonem 3.13.13 i torch 2.16.0+cpu z `download.pytorch.org`; krótki próbny trening `MaskablePPO` też przeszedł (2026-12-25). [S]
+
+## Etapy projektu
+
+Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Dokładny podział etapów 2-8 to propozycja. [P]
+
+### ✅ Etap 0: środowisko (robi Adrian)
+
+**Ukończony 2026-12-25**, polecenie sprawdzające wypisało `3.13.13 False OK`. [S] Zostało: lokalne repo nie ma jeszcze ustawionego `remote` do GitHuba (krok 2).
+
+1. Zainstaluj narzędzia:
+   ```bash
+   sudo pacman -S --needed git uv github-cli
+   ```
+2. Zaloguj się do GitHuba, utwórz prywatne repo i wejdź do niego:
+   ```bash
+   gh auth login
+   gh repo create wirus-ai --private --clone
+   cd wirus-ai
+   ```
+3. Utwórz projekt z Pythonem 3.13 (uv sam go pobierze):
+   ```bash
+   uv init --bare --python 3.13
+   uv python pin 3.13
+   ```
+4. Dopisz na końcu `pyproject.toml` wersję PyTorcha tylko na procesor, bez zbędnych bibliotek do kart NVIDIA:
+   ```toml
+   [tool.uv.sources]
+   torch = [{ index = "pytorch-cpu" }]
+
+   [[tool.uv.index]]
+   name = "pytorch-cpu"
+   url = "https://download.pytorch.org/whl/cpu"
+   explicit = true
+   ```
+5. Zainstaluj biblioteki:
+   ```bash
+   uv add torch gymnasium stable-baselines3 sb3-contrib matplotlib
+   uv add --dev pytest
+   ```
+6. Skopiuj ten plik do głównego katalogu repo jako `CLAUDE.md` (wielkimi literami, tak szuka go Claude Code).
+7. W PyCharmie otwórz katalog `wirus-ai` i jako interpreter wybierz `.venv/bin/python`.
+
+**Gotowe, gdy** to polecenie wypisze `3.13.x`, `False` i `OK`:
+```bash
+uv run python -c "import sys, torch, gymnasium, sb3_contrib; print(sys.version.split()[0], torch.cuda.is_available(), 'OK')"
+```
+
+### Etap 1: struktura plików i katalogów
+
+Same katalogi i puste pliki, bez logiki gry. Propozycja do akceptacji [P]:
+
+```
+wirus-ai/
+  CLAUDE.md
+  README.md
+  .gitignore          # .venv, modele, logi
+  pyproject.toml
+  src/wirus/
+    engine/           # karty, stan gry, legalne ruchy, efekty
+    bots/             # losowy, regułowy, później model
+    rl/               # środowisko, trening, ocena
+    cli/              # podgląd, gra w terminalu, doradca
+  tests/
+  models/             # zapisane modele (poza gitem)
+  runs/               # logi i wykresy (poza gitem)
+```
+
+**Gotowe, gdy** Adrian zaakceptuje strukturę, a `uv run pytest` się uruchamia.
+
+### Etap 2: silnik gry 1 na 1 (tu zaczyna się kod)
+
+- Karty, rozdanie, tura, efekty wszystkich kart, wygrana.
+- Lista wszystkich legalnych ruchów w danej sytuacji.
+- Testy trudnych przypadków: wielokolorowe organy, wirusy i szczepionki (tabela z przykładem), Epidemia z maksymalnym przeniesieniem, uodpornienie, wygrana w cudzej turze, tura po Rękawicy, tasowanie stosu.
+
+**Gotowe, gdy** testy przechodzą.
+
+### Etap 3: boty bez uczenia i podgląd
+
+- Bot losowy: tysiące partii, żeby sprawdzić, że nic się nie wywala, zawsze jest 68 kart, a partie się kończą.
+- Bot regułowy z ręcznie pisanymi regułami: przeciwnik i punkt odniesienia dla PPO.
+- Podgląd partii ruch po ruchu w terminalu.
+
+**Gotowe, gdy** bot regułowy wyraźnie wygrywa z losowym, a Adrian nie widzi w podglądzie błędów w zasadach.
+
+### Etap 4: środowisko dla PPO
+
+- Zaprojektowanie i zakodowanie stanu, akcji, maski i nagrody.
+- Od razu z zarezerwowanymi miejscami (patrz "Ustalenia techniczne").
+
+**Gotowe, gdy** krótki próbny trening działa i znamy jego szybkość na laptopie Adriana.
+
+### Etap 5: trening 1 na 1
+
+- Curriculum: coraz trudniejsi przeciwnicy, czyli bot losowy, potem regułowy, na końcu starsze wersje modelu (self-play).
+- Curriculum po kartach (najpierw prostsza talia, potem terapie) było pomysłem przy makao. Do decyzji, czy użyć go w Wirusie.
+- Wykresy postępów.
+
+**Gotowe, gdy** model wyraźnie wygrywa z losowym. Cel dodatkowy: wygrywa z regułowym (niegwarantowane, przez losowość przewaga może być mała).
+
+### Etap 6: ocena i granie 1 na 1
+
+- Odsetek wygranych liczony z tysięcy partii.
+- Granie z modelem w terminalu.
+
+### Etap 7: więcej graczy
+
+- Po kolei 3, 4, 5 i 6 osób [A], na końcu trening z losową liczbą graczy 2-6 [P].
+- Ocena osobno dla każdej liczby graczy.
+
+### Etap 8: doradca przy stole
+
+- Wpisywanie ruchów wszystkich graczy, najlepszy ruch, szansa wygranej i statystyki.
+
+## Pytania otwarte
+
+Brak. Nowe wątpliwości co do zasad dopisuj tutaj i pytaj Adriana, zanim powstanie kod.
