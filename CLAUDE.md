@@ -7,7 +7,7 @@ Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
 
 **Aktualny etap: 1 ukończony (2026-12-25). Następny: etap 2 (silnik). Logiki gry jeszcze nie ma.**
 
-**Tryb: samodzielny, CZEKA NA SYGNAŁ STARTU od Adriana.** Bez wyraźnego sygnału nie zaczynaj etapu 2. Po sygnale zmień tę linię na "Tryb: samodzielny, W TOKU od <data>".
+**Tryb: samodzielny, W TOKU od 2026-12-25 (godz. 2:33).**
 
 ## Jak czytać ten plik
 
