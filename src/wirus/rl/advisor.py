@@ -51,6 +51,16 @@ class MoveStats:
         return confidence_interval(self.wins, self.games)
 
 
+def clearly_worse(stat, best):
+    """Czy różnica wygranych jest większa niż przypadkowy błąd symulacji (95%)."""
+    error = 0.0
+    for s in (stat, best):
+        # +1 i +2 chronią przed zerowym błędem, gdy wynik to 0% albo 100%
+        share = (s.wins + 1) / (s.games + 2)
+        error += share * (1 - share) / (s.games + 2)
+    return best.win_share - stat.win_share > 1.96 * error**0.5
+
+
 def simulate(view, move, bot, seed):
     """Jedna symulacja od zagrania ruchu do końca partii."""
     me = view.player
@@ -168,7 +178,7 @@ class Advisor:
     def _drop_hopeless(alive):
         """Porzuca ruchy wyraźnie gorsze od najlepszego, żeby nie marnować czasu."""
         best = max(alive, key=lambda s: s.win_share)
-        return [s for s in alive if s.interval[1] >= best.interval[0]]
+        return [s for s in alive if s is best or s.interval[1] >= best.interval[0]]
 
 
 class SearchBot:

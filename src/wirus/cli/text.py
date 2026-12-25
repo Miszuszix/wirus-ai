@@ -88,3 +88,32 @@ STATS_LEGEND = (
     "  moje/jego zdrowe: średnio zdrowych organów po 3 kolejkach, moich i najlepszego przeciwnika\n"
     "  zepsute: jak często do mojej następnej tury ubywa mi zdrowych organów"
 )
+
+
+def explain_best(stats, names, clearly_worse):
+    """Krótkie "dlaczego": porównanie najlepszego ruchu z następnymi."""
+    best = stats[0]
+    if len(stats) == 1:
+        return "  To jedyny ruch."
+    similar = []
+    for number, stat in enumerate(stats[1:], start=2):
+        if clearly_worse(stat, best):
+            break
+        similar.append(str(number))
+    lines = []
+    if similar:
+        lines.append(
+            "  Różnica mieści się w błędzie symulacji, równie dobre mogą być ruchy nr: "
+            + ", ".join(similar[:5])
+        )
+    other = stats[1]
+    healthy = best.my_healthy / best.games - other.my_healthy / other.games
+    rival = best.best_other_healthy / best.games - other.best_other_healthy / other.games
+    spoiled = best.spoiled / best.games - other.spoiled / other.games
+    lines.append(
+        f"  Nr 1 w porównaniu z nr 2 ({move_text(other.move, names)}):\n"
+        f"    szansa wygranej {100 * (best.win_share - other.win_share):+.0f} pkt proc., "
+        f"moje zdrowe organy {healthy:+.1f}, przeciwnika {rival:+.1f}, "
+        f"zepsute {100 * spoiled:+.0f} pkt proc."
+    )
+    return "\n".join(lines)

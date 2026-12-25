@@ -6,7 +6,7 @@ from helpers import B, G, R, Y, body, make_game, organ_card, vac, vir
 
 from wirus.bots.simple import RuleBot
 from wirus.engine.moves import DISCARD, PLAY_ORGAN, PLAY_VIRUS, Move
-from wirus.rl.advisor import Advisor, simulate
+from wirus.rl.advisor import Advisor, MoveStats, clearly_worse, simulate
 
 
 def make_advisor():
@@ -56,3 +56,10 @@ def test_same_seed_same_result():
     move = view.legal_moves()[0]
     results = {simulate(view, move, RuleBot(random.Random(1)), seed=7) for _ in range(3)}
     assert len(results) == 1
+
+
+def test_clearly_worse():
+    best = MoveStats(None, games=1000, wins=600)
+    assert clearly_worse(MoveStats(None, games=1000, wins=500), best)
+    assert not clearly_worse(MoveStats(None, games=1000, wins=590), best)
+    assert not clearly_worse(MoveStats(None, games=3, wins=1), best)

@@ -105,7 +105,7 @@ class CheckedSession(Session):
 
 
 def no_simulations(view):
-    return [MoveStats(move) for move in view.legal_moves()]
+    return [MoveStats(move, games=1) for move in view.legal_moves()]
 
 
 @pytest.mark.parametrize("num_players, seed", [(2, 1), (2, 2), (2, 3), (2, 4), (3, 5), (6, 6)])

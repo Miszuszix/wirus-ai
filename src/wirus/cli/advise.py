@@ -11,13 +11,14 @@ W każdej chwili: cofnij, stol, pomoc, q.
 import argparse
 
 from wirus.cli.common import DEFAULT_MODEL, Quit, ask, require_model
-from wirus.cli.text import STATS_LEGEND, body_text, hand_text, move_text, stats_table
+from wirus.cli.text import STATS_LEGEND, body_text, explain_best, hand_text, move_text, stats_table
 from wirus.engine.cards import (
     CARD_NAMES, COLOR_NAMES, EPIDEMIC, GLOVE, MEDICAL_ERROR, THERAPY, THIEF, TRANSPLANT,
     kind_of, organ_card, vaccine_card, virus_card,
 )  # fmt: skip
 from wirus.engine.moves import DRAW, PLAY_EPIDEMIC, PLAY_TRANSPLANT, Move
 from wirus.engine.tracker import TableError, TableTracker
+from wirus.rl.advisor import Advisor, clearly_worse
 
 COLOR_LETTERS = "cznyw"  # czerwony, zielony, niebieski, żółty, wielokolorowy
 CARD_CODES = {
@@ -149,6 +150,7 @@ class Session:
         stats = self.cached_stats[key]
         print(f"\n  NAJLEPSZY RUCH: {move_text(stats[0].move, self.names)}")
         print(stats_table(stats, self.names, limit=6))
+        print(explain_best(stats, self.names, clearly_worse))
         print(STATS_LEGEND)
         self.finish_my_move(self.ask_my_move(stats))
 
@@ -312,8 +314,6 @@ def main():
     parser.add_argument("--seconds", type=float, default=6, help="czas liczenia jednego ruchu")
     parser.add_argument("--processes", type=int, default=4)
     args = parser.parse_args()
-
-    from wirus.rl.advisor import Advisor
 
     print(HELP)
     with Advisor(require_model(args.model), args.processes) as advisor:
