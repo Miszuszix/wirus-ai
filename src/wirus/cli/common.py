@@ -1,0 +1,44 @@
+"""Wspólne drobiazgi programów w terminalu: pytania do użytkownika i model."""
+
+from pathlib import Path
+
+# Tu leży kopia najlepszego modelu 1 na 1 (patrz docs/dziennik.md).
+DEFAULT_MODEL = "models/najlepszy.npz"
+
+QUIT_WORDS = ("q", "koniec")
+
+
+class Quit(Exception):
+    """Użytkownik chce skończyć."""
+
+
+def ask(question):
+    """Zadaje pytanie. Wpisanie q (albo Ctrl+C, Ctrl+D) kończy program."""
+    try:
+        answer = input(question).strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        raise Quit from None
+    if answer in QUIT_WORDS:
+        raise Quit
+    return answer
+
+
+def ask_number(question, low, high, extra=()):
+    """Pyta do skutku o liczbę od low do high. extra: inne dozwolone odpowiedzi."""
+    while True:
+        answer = ask(question)
+        if answer in extra:
+            return answer
+        if answer.isascii() and answer.isdigit() and low <= int(answer) <= high:
+            return int(answer)
+        print(f"  Nie rozumiem. Wpisz liczbę od {low} do {high} (q kończy).")
+
+
+def require_model(path):
+    """Sprawdza, czy plik modelu istnieje, i mówi po ludzku, gdy go nie ma."""
+    if not Path(path).is_file():
+        raise SystemExit(
+            f"Nie ma pliku modelu: {path}\n"
+            "Modele są poza gitem. Wytrenuj własny (patrz README.md) albo wskaż plik: --model"
+        )
+    return str(path)

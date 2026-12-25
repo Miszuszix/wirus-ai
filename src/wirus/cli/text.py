@@ -58,3 +58,33 @@ def move_text(move, names):
         return f"Złodziej: zabiera od {names[player]} organ {COLOR_NAMES[color]}"
     # wirus albo szczepionka
     return f"{CARD_NAMES[move.cards[0]]} na {names[player]}: {COLOR_NAMES[color]}"
+
+
+def public_move_text(move, names):
+    """Opis ruchu dla innych graczy: odrzucone karty są zakryte."""
+    if move.kind == DISCARD:
+        return f"odrzuca zakryte karty: {len(move.cards)}"
+    return move_text(move, names)
+
+
+def stats_table(stats, names, limit=None):
+    """Tabela ruchów z szansą wygranej i statystykami z symulacji."""
+    lines = [
+        "  nr  wygrana (niepewność)  moje/jego zdrowe  zepsute  ruch",
+    ]
+    for number, stat in enumerate(stats[:limit], start=1):
+        low, high = stat.interval
+        games = max(1, stat.games)
+        lines.append(
+            f"  {number:>2}  {stat.win_share:>5.0%} ({low:.0%}-{high:.0%})".ljust(28)
+            + f"{stat.my_healthy / games:.1f} / {stat.best_other_healthy / games:.1f}".ljust(18)
+            + f"{stat.spoiled / games:>5.0%}    {move_text(stat.move, names)}"
+        )
+    return "\n".join(lines)
+
+
+STATS_LEGEND = (
+    "  wygrana: odsetek wygranych symulacji (w nawiasie 95% przedział)\n"
+    "  moje/jego zdrowe: średnio zdrowych organów po 3 kolejkach, moich i najlepszego przeciwnika\n"
+    "  zepsute: jak często do mojej następnej tury ubywa mi zdrowych organów"
+)
