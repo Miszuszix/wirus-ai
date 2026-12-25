@@ -13,7 +13,7 @@ import argparse
 import random
 
 from wirus.bots.arena import make_bot
-from wirus.cli.common import DEFAULT_MODEL, Quit, ask_number, require_model
+from wirus.cli.common import Quit, ask_number, default_model, require_model
 from wirus.cli.text import (
     STATS_LEGEND, body_text, hand_text, move_text, public_move_text, stats_table,
 )  # fmt: skip
@@ -78,10 +78,11 @@ def main():
     parser = argparse.ArgumentParser(description="Gra z botami w terminalu")
     parser.add_argument("--players", type=int, default=2, choices=range(2, 7), help="ilu graczy")
     parser.add_argument("--bot", default="model", help="model, rules, random albo plik .npz")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help="plik modelu .npz")
+    parser.add_argument("--model", help="plik modelu .npz (domyślnie wg liczby graczy)")
     parser.add_argument("--think", type=float, default=0, help="sekundy symulacji na ruch bota")
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
+    args.model = args.model or default_model(args.players)
 
     if args.think > 0 and args.bot != "model":
         parser.error("--think działa tylko z modelem, nie łącz go z --bot")

@@ -12,7 +12,7 @@ import argparse
 import pickle
 from pathlib import Path
 
-from wirus.cli.common import DEFAULT_MODEL, Quit, ask, require_model
+from wirus.cli.common import Quit, ask, default_model, require_model
 from wirus.cli.text import (
     STATS_LEGEND, body_text, explain_best, hand_text, move_text, place_text, stats_table,
 )  # fmt: skip
@@ -346,7 +346,7 @@ def ask_setup():
 
 def main():
     parser = argparse.ArgumentParser(description="Doradca przy stole")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help="plik modelu .npz")
+    parser.add_argument("--model", help="plik modelu .npz (domyślnie wg liczby graczy)")
     parser.add_argument("--seconds", type=float, default=8, help="czas liczenia jednego ruchu")
     parser.add_argument("--processes", type=int, default=6)
     parser.add_argument("--resume", action="store_true", help="wróć do ostatniej partii")
@@ -355,23 +355,23 @@ def main():
         parser.error("nie ma zapisanej partii")
 
     print(HELP)
-    with Advisor(require_model(args.model), args.processes) as advisor:
-        try:
-            history = []
-            if args.resume:
-                # Plik zapisał ten sam program, więc można mu ufać.
-                names, tracker, history = pickle.loads(SAVE_PATH.read_bytes())
-            else:
-                names, tracker = ask_setup()
-            if tracker.num_players > 2:
-                print("\n  UWAGA: model uczył się tylko gry 1 na 1. Rady przy tylu graczach są słabe.")
+    try:
+        history = []
+        if args.resume:
+            # Plik zapisał ten sam program, więc można mu ufać.
+            names, tracker, history = pickle.loads(SAVE_PATH.read_bytes())
+        else:
+            names, tracker = ask_setup()
+        # Model zależy od liczby graczy, więc doradca startuje dopiero teraz.
+        model = require_model(args.model or default_model(tracker.num_players))
+        with Advisor(model, args.processes) as advisor:
             session = Session(
                 lambda view: advisor.evaluate(view, args.seconds), names, tracker, SAVE_PATH
             )
             session.history = history
             session.run()
-        except Quit:
-            print("\nKoniec. Do partii wrócisz przez: --resume")
+    except Quit:
+        print("\nKoniec. Do partii wrócisz przez: --resume")
 
 
 if __name__ == "__main__":

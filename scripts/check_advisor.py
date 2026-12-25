@@ -13,7 +13,7 @@ import time
 sys.path.insert(0, "tests")
 from test_advise import ME, CheckedSession, Typist, record_game  # noqa: E402
 
-from wirus.cli.common import DEFAULT_MODEL  # noqa: E402
+from wirus.cli.common import default_model  # noqa: E402
 from wirus.engine.tracker import TableTracker  # noqa: E402
 from wirus.rl.advisor import Advisor  # noqa: E402
 
@@ -39,9 +39,10 @@ class AdvisorSession(CheckedSession):
 
 def main():
     given = sys.argv[1:]
-    defaults = ["6", "1", "1", "6", DEFAULT_MODEL]
+    defaults = ["6", "1", "1", "6", None]
     players, seed, seconds, processes, model = given + defaults[len(given) :]
     players, seed, seconds = int(players), int(seed), float(seconds)
+    model = model or default_model(players)
 
     (hand, first), turns, final, winner = record_game(players, seed)
     times = []
