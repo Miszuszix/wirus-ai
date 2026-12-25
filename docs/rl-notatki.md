@@ -2,6 +2,8 @@
 
 Nic tu nie jest jeszcze decyzją. Kodowanie stanu, akcje i nagrodę wybiera Claude na początku etapu 4 i zapisuje w [decyzje.md](decyzje.md).
 
+Priorytet to siła gry 1 na 1. Akcje i stan mają zostawić miejsce na 6 graczy, ale jeśli coś trzeba uprościć, to w części dla 3-6, nie dla 2.
+
 ## Do zaprojektowania
 
 - **Lista akcji.** `MaskablePPO` potrzebuje stałej liczby akcji. Rozmiar robią dwie karty:

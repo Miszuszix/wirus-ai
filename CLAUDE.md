@@ -38,15 +38,23 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 
 Adrian oddał Claude'owi pełną kontrolę nad projektem i chce go zostawiać na noc. [A] Szczegółowa procedura: `docs/tryb-samodzielny.md`.
 
+**Priorytet: dobra gra 1 na 1. Gra na więcej osób dopiero potem.** [A] Kolejność prac: [P]
+1. Etapy 2-6 dla 2 graczy: poprawny silnik, boty, trening, ocena, granie w terminalu.
+2. Etap 8 w wersji dla 2 graczy.
+3. Etap 7 (3-6 graczy) i doradca dla 3-6 graczy, po zakończeniu punktów 1 i 2.
+
+Miejsca w sieci na 5 przeciwników rezerwujemy mimo to od początku (patrz "Ustalenia techniczne").
+
 **Termin pierwszej sesji: 2026-12-25, godz. 10:00.** [A] Na ten czas: [P]
-- Treningi z etapów 5 i 7 mają razem najwyżej ok. 4 godziny, zamiast pełnych limitów z opisów etapów. Lecą w tle, a w tym czasie powstają części, które na model nie czekają (terminal, doradca).
-- Ważniejsze jest, żeby wszystko działało od początku do końca ze słabszym modelem, niż żeby model był mocny, a doradcy nie było.
+- Cel sesji to punkty 1 i 2. Etapu 7 w niej nie zaczynaj: wolny czas idzie na mocniejszy model 1 na 1.
+- Treningi 1 na 1 mają razem najwyżej ok. 4 godziny. Lecą w tle, a w tym czasie powstają części, które na model nie czekają (granie w terminalu, doradca).
+- Gdy brakuje czasu, najpierw siła gry 1 na 1 i granie w terminalu, potem doradca.
 - Od 9:30 nic nowego nie zaczynaj: zatrzymaj treningi z zapisem, puść testy, zrób commit, zaktualizuj dziennik i napisz `docs/raport.md` z prawdziwym stanem, także gdy projekt nie jest skończony.
 
 **Co Claude robi sam** [A]
 - Rozwija kod, testuje, sprawdza własną pracę i zgodność z tym plikiem.
 - Commituje, a w razie problemów cofa zmiany.
-- Pracuje od sygnału startu, aż projekt będzie skończony.
+- Pracuje od sygnału startu, aż projekt będzie skończony albo minie podany termin.
 - Może zlecać mniejsze zadania subagentom (np. Sonnet), ale sam ich pilnuje i odpowiada za wynik.
 
 **Granice**
@@ -354,7 +362,7 @@ wirus-ai/
 - 10 000 partii z losowymi ruchami przechodzi bez złamania niezmienników z tego pliku;
 - osobny przegląd kodu względem "Zasad gry" nie znajduje rozbieżności.
 
-Silnik od razu obsługuje 2-6 graczy, ale w tym etapie najważniejsze jest 1 na 1.
+Silnik trzyma graczy jako listę i zna zasady dla 2-6 osób, ale w tym etapie najważniejsze jest 1 na 1.
 
 ### Etap 3: boty bez uczenia i podgląd
 
@@ -395,7 +403,7 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 
 **Gotowe, gdy** w dzienniku są wyniki z co najmniej 5000 partii przeciw każdemu botowi, a pełna partia w terminalu daje się rozegrać od początku do końca, także przy błędnie wpisanych danych.
 
-### Etap 7: więcej graczy
+### Etap 7: więcej graczy (po etapie 8 dla 2 graczy)
 
 - Po kolei 3, 4, 5 i 6 osób [A], na końcu trening z losową liczbą graczy 2-6 [P].
 - Ocena osobno dla każdej liczby graczy.
@@ -404,14 +412,14 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 
 **Limit:** najwyżej 4 podejścia, razem do 10 godzin.
 
-### Etap 8: doradca przy stole
+### Etap 8: doradca przy stole (najpierw 2 graczy, po etapie 7 także 3-6)
 
 - Wpisywanie ruchów wszystkich graczy, najlepszy ruch, szansa wygranej i statystyki.
 - Doradca zna tylko to, co widzi Adrian: cudzych kart na ręce nie da się mu podać ani podejrzeć.
 - Musi dać się poprawić źle wpisany ruch.
 
 **Gotowe, gdy:**
-- zapisana wcześniej partia dla 2 i dla 6 graczy daje się w całości wprowadzić, a stan stołu w doradcy zgadza się z silnikiem po każdym ruchu;
+- zapisana wcześniej partia dla 2 graczy (a po etapie 7 także dla 6) daje się w całości wprowadzić, a stan stołu w doradcy zgadza się z silnikiem po każdym ruchu;
 - przy każdym ruchu widać szansę wygranej z niepewnością i porównanie z innymi ruchami;
 - odpowiedź przychodzi w czasie znośnym przy stole, celujemy w 10 sekund.
 

@@ -6,7 +6,8 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 - Etapy 0 i 1 ukończone. Logiki gry jeszcze nie ma.
 - Tryb samodzielny przygotowany, **czeka na sygnał startu od Adriana**.
-- Pierwszy krok po sygnale: etap 2, plik `cards.py` z testami.
+- **Priorytet Adriana: dobra gra 1 na 1.** Kolejność etapów: 2, 3, 4, 5, 6, 8 (2 graczy), potem 7 i 8 (3-6 graczy). Termin: 2026-12-25, 10:00.
+- Pierwszy krok po sygnale: włączyć `request_keep_awake` i budzik co godzinę (po restarcie laptopa ich nie ma), potem etap 2, plik `cards.py` z testami.
 - Zadania w tle: brak. Najlepszy model: brak.
 - Kolejność w etapie 2: karty i talia, ciało i stany organów, wirusy i szczepionki, terapie, tura i dobieranie, lista legalnych ruchów, wygrana.
 

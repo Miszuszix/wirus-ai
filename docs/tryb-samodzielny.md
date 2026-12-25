@@ -17,7 +17,7 @@ Uprawnienia i granice są w CLAUDE.md, w sekcji "Tryb samodzielny". Tu jest spos
 2. Przeczytaj odpowiednią część CLAUDE.md od nowa i porównaj z kodem, nie z pamięcią.
 3. Zleć świeżemu subagentowi przegląd, który ma **szukać błędów**, a nie potwierdzać, że jest dobrze. Każde znalezisko sprawdź sam, zanim coś zmienisz.
 4. Oznacz etap w CLAUDE.md (✅ albo ⚠️ z powodem), zmień "Aktualny etap", zrób commit i lokalny tag: `git tag etap-2`.
-5. Przejdź do następnego etapu bez czekania.
+5. Przejdź do następnego etapu bez czekania, w kolejności z CLAUDE.md (priorytet 1 na 1, etap 7 na końcu).
 
 ## Gdy coś się psuje
 
