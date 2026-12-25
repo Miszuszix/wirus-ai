@@ -38,6 +38,11 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 
 Adrian oddał Claude'owi pełną kontrolę nad projektem i chce go zostawiać na noc. [A] Szczegółowa procedura: `docs/tryb-samodzielny.md`.
 
+**Termin pierwszej sesji: 2026-12-25, godz. 10:00.** [A] Na ten czas: [P]
+- Treningi z etapów 5 i 7 mają razem najwyżej ok. 4 godziny, zamiast pełnych limitów z opisów etapów. Lecą w tle, a w tym czasie powstają części, które na model nie czekają (terminal, doradca).
+- Ważniejsze jest, żeby wszystko działało od początku do końca ze słabszym modelem, niż żeby model był mocny, a doradcy nie było.
+- Od 9:30 nic nowego nie zaczynaj: zatrzymaj treningi z zapisem, puść testy, zrób commit, zaktualizuj dziennik i napisz `docs/raport.md` z prawdziwym stanem, także gdy projekt nie jest skończony.
+
 **Co Claude robi sam** [A]
 - Rozwija kod, testuje, sprawdza własną pracę i zgodność z tym plikiem.
 - Commituje, a w razie problemów cofa zmiany.
