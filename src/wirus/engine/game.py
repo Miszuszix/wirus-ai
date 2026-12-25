@@ -36,6 +36,8 @@ class PlayerView:
         # Ta część powyższej wiedzy, którą mają wszyscy przy stole
         self.public_discards = public_discards
         self.organ_on_opponent = organ_on_opponent
+        # Gotowy wynik unknown_counts, jeśli ktoś policzył go już wcześniej
+        self.ready_unknown_counts = None
 
     @property
     def num_players(self):
@@ -51,6 +53,8 @@ class PlayerView:
 
         Te miejsca to talia, ręce innych i karty odrzucone zakryte.
         """
+        if self.ready_unknown_counts is not None:
+            return self.ready_unknown_counts
         counts = [CARD_COUNTS[card] - self.known_discards[card] for card in range(NUM_CARD_TYPES)]
         for card in self.hand:
             counts[card] -= 1

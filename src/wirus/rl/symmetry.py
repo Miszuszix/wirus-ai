@@ -13,14 +13,14 @@ from wirus.engine.game import PlayerView
 from wirus.engine.moves import PLAY_EPIDEMIC, Move
 
 
-def color_order(view):
+def color_order(view, unknown):
     """Nowa nazwa każdego koloru: wynik[stary kolor] = nowy kolor.
 
     Kolory sortujemy według wszystkiego, co widzi o nich sieć. Jeśli dwa kolory
     mają identyczny opis, to naprawdę nie ma między nimi żadnej różnicy.
+    unknown to wynik view.unknown_counts().
     """
     n = view.num_players
-    unknown = view.unknown_counts()
     descriptions = []
     for color in range(WILD):
         description = []
@@ -56,7 +56,7 @@ def recolor_card(card, order):
     return kind * 5 + order[color]
 
 
-def recolor_view(view, order):
+def recolor_view(view, order, unknown):
     """Ten sam widok ze zmienionymi nazwami kolorów."""
     bodies = []
     for body in view.bodies:
@@ -65,7 +65,7 @@ def recolor_view(view, order):
             if lying is not None:
                 new_body[order[color]] = tuple(sorted(recolor_card(c, order) for c in lying))
         bodies.append(new_body)
-    return PlayerView(
+    renamed = PlayerView(
         player=view.player,
         bodies=bodies,
         hand=sorted(recolor_card(card, order) for card in view.hand),
@@ -76,6 +76,8 @@ def recolor_view(view, order):
         public_discards=_recolor_counts(view.public_discards, order),
         organ_on_opponent=view.organ_on_opponent,
     )
+    renamed.ready_unknown_counts = _recolor_counts(unknown, order)
+    return renamed
 
 
 def _recolor_counts(counts, order):

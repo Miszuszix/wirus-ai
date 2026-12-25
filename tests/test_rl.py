@@ -13,6 +13,7 @@ from wirus.engine.game import Game, sample_game
 from wirus.engine.moves import DRAW, Move
 from wirus.rl.actions import NUM_ACTIONS, Decision, move_path
 from wirus.rl.env import WirusEnv
+from wirus.rl.model_bot import NumpyNet
 from wirus.rl.observation import OBSERVATION_SIZE, encode
 from wirus.rl.symmetry import color_order, recolor_view
 
@@ -142,16 +143,23 @@ def test_env_rejects_illegal_action():
         env.step(illegal)
 
 
+def copy_without_counts(view):
+    result = copy.copy(view)
+    result.ready_unknown_counts = None
+    return result
+
+
 def table_after(view, move):
     """Stół i ręka po ruchu, zapisane tak, jak widzi je sieć z sortowaniem kolorów."""
-    after = copy.copy(view)
+    after = copy_without_counts(view)
     after.bodies = copy_bodies(view.bodies)
     apply_to_bodies(after.bodies, view.player, move)
     after.hand = list(view.hand)
     for card in move.cards:
         after.hand.remove(card)
-    order = color_order(after)
-    return encode(Decision(recolor_view(after, order), [Move(DRAW, ())]))
+    unknown = after.unknown_counts()
+    order = color_order(after, unknown)
+    return encode(Decision(recolor_view(after, order, unknown), [Move(DRAW, ())]))
 
 
 def test_sorted_colors_hide_color_names():
@@ -165,7 +173,8 @@ def test_sorted_colors_hide_color_names():
             order = [0, 1, 2, 3]
             rng.shuffle(order)
             order.append(4)
-            renamed = recolor_view(view, order)
+            renamed = recolor_view(view, order, view.unknown_counts())
+            assert renamed.unknown_counts() == copy_without_counts(renamed).unknown_counts()
             one, two = Decision(view, None, True), Decision(renamed, None, True)
             assert np.array_equal(encode(one), encode(two))
             assert one.options() == two.options()
@@ -179,3 +188,21 @@ def test_sorted_colors_hide_color_names():
 
 def test_all_counts_positive():
     assert min(CARD_COUNTS) > 0  # dzielimy przez nie w obserwacji
+
+
+def test_fast_network_scores_equal_full_ones(tmp_path):
+    rng = np.random.default_rng(1)
+    arrays = {}
+    for name, outputs in (("policy", NUM_ACTIONS), ("value", 1)):
+        sizes = [OBSERVATION_SIZE, 32, 32, outputs]
+        for i in range(3):
+            shape = (sizes[i + 1], sizes[i])
+            arrays[f"{name}_w{i}"] = rng.normal(size=shape).astype(np.float32)
+            arrays[f"{name}_b{i}"] = rng.normal(size=shape[0]).astype(np.float32)
+    np.savez(tmp_path / "net.npz", sort_colors=True, **arrays)
+    net = NumpyNet(tmp_path / "net.npz")
+    game = Game(2, random.Random(3))
+    decision = Decision(game.view(game.current), None, True)
+    observation, options = encode(decision), decision.options()
+    full = net.logits(observation)[options]
+    assert np.allclose(full, net.option_scores(observation, options), atol=1e-4)

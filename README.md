@@ -27,7 +27,7 @@ Karty wpisuje się skrótami, pierwsza litera to rodzaj, druga to kolor:
 
 Zawsze działają też: `cofnij` (cofa ostatni ruch, można kilka razy), `stol`, `pomoc`, `q`.
 
-Opcje: `--seconds 10` (dłuższe i dokładniejsze liczenie, domyślnie 6 sekund).
+Opcje: `--seconds 10` (dłuższe i dokładniejsze liczenie, domyślnie 8 sekund).
 
 Szansa wygranej to odsetek wygranych symulacji, w których wszyscy grają jak model. Ludzie mogą grać inaczej, więc traktuj ją jako szacunek.
 

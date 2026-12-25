@@ -124,8 +124,9 @@ class Decision:
     def __init__(self, view, moves=None, sort_colors=False):
         moves = view.legal_moves() if moves is None else moves
         if sort_colors:
-            order = color_order(view)
-            view = recolor_view(view, order)
+            unknown = view.unknown_counts()
+            order = color_order(view, unknown)
+            view = recolor_view(view, order, unknown)
             self.candidates = [(move_path(recolor_move(move, order), view), move) for move in moves]
         else:
             self.candidates = [(move_path(move, view), move) for move in moves]

@@ -347,8 +347,8 @@ def ask_setup():
 def main():
     parser = argparse.ArgumentParser(description="Doradca przy stole")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="plik modelu .npz")
-    parser.add_argument("--seconds", type=float, default=6, help="czas liczenia jednego ruchu")
-    parser.add_argument("--processes", type=int, default=4)
+    parser.add_argument("--seconds", type=float, default=8, help="czas liczenia jednego ruchu")
+    parser.add_argument("--processes", type=int, default=6)
     parser.add_argument("--resume", action="store_true", help="wróć do ostatniej partii")
     args = parser.parse_args()
     if args.resume and not SAVE_PATH.is_file():

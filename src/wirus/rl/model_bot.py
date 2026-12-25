@@ -19,6 +19,8 @@ class NumpyNet:
         data = np.load(path)
         self.policy = self._read_layers(data, "policy")
         self.value = self._read_layers(data, "value")
+        # Ostatnia warstwa ułożona wierszami, po jednym na akcję
+        self.last_layer = np.ascontiguousarray(self.policy[-1][0].T)
         # Czy sieć uczyła się z kolorami w stałej kolejności (symmetry.py)
         self.sort_colors = "sort_colors" in data and bool(data["sort_colors"])
 
@@ -41,6 +43,19 @@ class NumpyNet:
 
     def logits(self, observations):
         return self._run(self.policy, observations)
+
+    def option_scores(self, observation, options):
+        """To samo co logits(observation)[options], ale ok. 3 razy szybciej.
+
+        Większość wejść to zera, a z 437 wyjść potrzeba kilkunastu, więc
+        mnożymy tylko potrzebne wiersze macierzy.
+        """
+        used = observation.nonzero()[0]
+        weights, bias = self.policy[0]
+        x = np.maximum(observation[used] @ weights[used] + bias, 0.0)
+        for weights, bias in self.policy[1:-1]:
+            x = np.maximum(x @ weights + bias, 0.0)
+        return self.last_layer[options] @ x + self.policy[-1][1][options]
 
     def values(self, observations):
         return self._run(self.value, observations)[..., 0]
@@ -94,7 +109,7 @@ class ModelBot:
                 result[decision.move] = probability
                 return
             options = decision.options()
-            scores = self.net.logits(encode(decision))[options]
+            scores = self.net.option_scores(encode(decision), options)
             weights = np.exp(scores - scores.max())
             for action, share in zip(options, weights / weights.sum()):
                 follow([*actions, action], probability * float(share))
@@ -109,7 +124,7 @@ class ModelBot:
             if len(options) == 1:
                 decision.choose(options[0])
                 continue
-            scores = self.net.logits(encode(decision))[options]
+            scores = self.net.option_scores(encode(decision), options)
             if self.sample:
                 weights = np.exp(scores - scores.max())
                 action = self.rng.choices(options, weights.tolist())[0]

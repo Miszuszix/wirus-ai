@@ -132,7 +132,7 @@ def _run_deals(job):
 class Advisor:
     """Trzyma sieć i procesy, które liczą symulacje."""
 
-    def __init__(self, model_path, processes=4, seed=0):
+    def __init__(self, model_path, processes=6, seed=0):
         self.processes = processes
         self.next_seed = seed * 1_000_000_000
         self.bot = ModelBot(model_path, random.Random(seed))
