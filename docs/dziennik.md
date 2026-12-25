@@ -9,7 +9,7 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - Najlepszy model: `models/najlepszy.npz` = kopia `models/etap5-b/best.npz`.
 - W tle: podejście 3 `etap5-c` (start 4:14, 145 minut, koniec ok. 6:40), log `runs/etap5-c/log.txt`. Zaczyna od wag `b`. Po nim limit 4 godzin treningu 1 na 1 jest wyczerpany.
 - Po `c`: porównać ostatnie zapisy z `b` w dużych meczach i najlepszy skopiować do `models/najlepszy.npz`.
-- Na koniec: zmierzyć, ile daje bot z symulacjami (`runs/tmp/search_test.py`).
+- W tle z niskim priorytetem: pomiar symulacji `runs/symulacje/b-kontra-b.txt` (start 4:14, 50 minut).
 
 ## Podejścia do treningu (etap 5)
 
