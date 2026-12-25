@@ -1,6 +1,6 @@
 # wirus-ai
 
-AI uczące się grać w grę karcianą Wirus! metodą PPO. Na razie gra 1 na 1.
+AI uczące się grać w grę karcianą Wirus! metodą PPO. Działa dla 2-6 graczy.
 
 - Zasady gry, ustalenia i etapy: [CLAUDE.md](CLAUDE.md)
 - Notatki robocze i pomiary: [docs/](docs/README.md)
@@ -39,6 +39,7 @@ uv run python -m wirus.cli.play
 
 Wybierasz numer ruchu z listy, `p` daje podpowiedź, `q` kończy. Opcje:
 
+- `--players 6`: Ty i pięć botów (od 2 do 6 graczy)
 - `--think 2`: bot przed ruchem liczy symulacje przez 2 sekundy
 - `--bot rules`: gra z botem regułowym
 - `--seed 5`: powtarzalne rozdanie
@@ -47,6 +48,7 @@ Wybierasz numer ruchu z listy, `p` daje podpowiedź, `q` kończy. Opcje:
 
 ```bash
 uv run python -m wirus.cli.watch models/najlepszy.npz rules --seed 1 --step
+uv run python -m wirus.cli.watch models/najlepszy-3-6.npz rules rules rules --seed 1 --step
 ```
 
 `--step` czeka na Enter po każdym ruchu. Bot to `random`, `rules` albo plik modelu `.npz`.
@@ -55,6 +57,12 @@ uv run python -m wirus.cli.watch models/najlepszy.npz rules --seed 1 --step
 
 ```bash
 uv run python -m wirus.cli.match models/najlepszy.npz rules --games 5000
+```
+
+Ocena przy wszystkich stołach 2-6 osób naraz:
+
+```bash
+uv run python scripts/evaluate_tables.py models/najlepszy-3-6.npz --against rules --games 5000
 ```
 
 ## Trening i wykresy
@@ -67,7 +75,10 @@ uv run python -m wirus.rl.train --name moj-model --minutes 60
 - Wykres postępów: `runs/<nazwa>/progress.png`, dane: `progress.csv`.
 - `--resume` wznawia przerwany trening o tej samej nazwie.
 
-Domyślny model to `models/najlepszy.npz`. Jest w repo, więc po sklonowaniu od razu działa. Pozostałe modele i katalog `runs/` są poza gitem.
+- `--big-tables` razem z `--start-from <nazwa>` uczy model 1 na 1 gry przy stołach 3-6 osób.
+- Długi trening uruchamiaj przez `scripts/train.sh <nazwa> <limit_minut> [opcje]`: działa na kopii kodu, więc zmiany w `src/` go nie zepsują.
+
+Modele w repo są dwa i programy same wybierają właściwy: `models/najlepszy.npz` dla 2 graczy, `models/najlepszy-3-6.npz` dla 3-6. Po sklonowaniu od razu działają. Pozostałe modele i katalog `runs/` są poza gitem.
 
 ## Testy
 
@@ -79,4 +90,10 @@ Dłuższe sprawdziany silnika:
 
 ```bash
 uv run python scripts/stress_engine.py 10000 2
+```
+
+Cała 6-osobowa partia wpisana do prawdziwego doradcy i porównana z silnikiem:
+
+```bash
+uv run python scripts/check_advisor.py 6
 ```

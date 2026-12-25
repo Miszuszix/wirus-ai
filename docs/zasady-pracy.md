@@ -42,4 +42,4 @@ uv run python -m wirus.cli.X  # uruchomienie modułu (gdy powstanie)
 - `python` w terminalu to systemowy 3.15 z mise. Zawsze `uv run` albo `.venv/bin/python`.
 - 7 GiB RAM: mało równoległych środowisk, uważać na wielkość bufora przy treningu.
 - Import torch i sb3 trwa. Testy silnika nie mogą ich importować.
-- `models/` (oprócz `najlepszy.npz`) i `runs/` są poza gitem, więc po świeżym klonie ich nie ma. Kod ma je tworzyć sam.
+- `models/` (oprócz `najlepszy.npz` i `najlepszy-3-6.npz`) i `runs/` są poza gitem, więc po świeżym klonie ich nie ma. Kod ma je tworzyć sam.

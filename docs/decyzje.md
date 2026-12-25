@@ -12,6 +12,14 @@ Szablon:
 - Jak zmienić: <plik lub ustawienie>, <czy trzeba uczyć model od nowa>
 ```
 
+## D6. Dwa modele: osobny dla 2 graczy, osobny dla 3-6 (2026-12-25, etap 7)
+
+- Decyzja: `models/najlepszy.npz` gra 1 na 1, `models/najlepszy-3-6.npz` przy większych stołach. Programy wybierają same.
+- Dlaczego: po nauce przy większych stołach model wygrywa 1 na 1 ze starym 48,9% (95%: 48,0-49,8, 12 000 partii). Strata jest mała, ale gra 1 na 1 ma priorytet, a drugi plik nic nie kosztuje.
+- Trening: start z modelu 1 na 1, po 12 minut na stoły 3, 4, 5 i 6 osób (60% partii przy bieżącym rozmiarze, reszta przy mniejszych), potem losowo 2-6. Pula przeciwników od nowa.
+- Odrzucone możliwości: jeden model dla 2-6 graczy; skopiowanie wag przeciwnika na pozostałe miejsca (wyraźnie gorsze w próbie, patrz dziennik).
+- Jak zmienić: `default_model` w `src/wirus/cli/common.py`, model bez zmian.
+
 ## D5. Doradca: zdanie sieci rozstrzyga, gdy symulacje nie widzą różnicy (2026-12-25, etap 8)
 
 - Decyzja: polecany ruch to nie po prostu ten z najwyższym odsetkiem wygranych. Spośród ruchów, których symulacje nie odróżniają od najlepszego (95%), wybieramy ten, który woli sieć.

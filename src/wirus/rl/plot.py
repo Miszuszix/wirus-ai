@@ -45,7 +45,8 @@ def plot_progress(csv_path, png_path):
     axis.set_xlabel("kroki treningu (miliony)")
     axis.set_ylabel("wygrane partie (%)")
     axis.set_title("Postępy uczenia")
-    axis.legend(fontsize="small")
+    # Legenda pod wykresem, żeby nie zasłaniała linii
+    axis.legend(fontsize="small", loc="upper center", bbox_to_anchor=(0.5, -0.12), ncols=2)
     axis.grid(alpha=0.3)
     figure.tight_layout()
     figure.savefig(png_path, dpi=120)

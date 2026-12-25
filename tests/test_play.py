@@ -1,12 +1,13 @@
 """Gra w terminalu z podanym wejściem, także z bzdurami."""
 
 import random
+from pathlib import Path
 
 import pytest
 
 from wirus.bots.simple import RandomBot
 from wirus.cli import play
-from wirus.cli.common import Quit, ask_number
+from wirus.cli.common import Quit, ask_number, default_model
 from wirus.cli.text import public_move_text
 from wirus.engine.cards import virus_card
 from wirus.engine.moves import DISCARD, Move
@@ -57,3 +58,9 @@ def test_whole_game_with_garbage_input(monkeypatch, capsys, players, seed):
 def test_opponent_discard_stays_hidden():
     text = public_move_text(Move(DISCARD, (virus_card(0), virus_card(1))), ["Ty", "Bot"])
     assert text == "odrzuca zakryte karty: 2"
+
+
+def test_default_model_depends_on_players():
+    assert default_model(2) != default_model(3)
+    for players in range(2, 7):
+        assert Path(default_model(players)).is_file()

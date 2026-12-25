@@ -46,7 +46,7 @@ Uprawnienia i granice są w CLAUDE.md, w sekcji "Tryb samodzielny". Tu jest spos
 - Oceny i duże serie partii dziel na niezależne części z różnymi ziarnami, najwyżej 4 procesy, a przy trwającym treningu 1.
 - Zostaw co najmniej ok. 1 GB wolnego RAM-u (`free -h`). Jeśli brakuje, zmniejsz liczbę środowisk. Nie zamykaj cudzych programów.
 - Trening zapisuje checkpoint co najwyżej co 10 minut i umie z niego wznowić.
-- Modeli nie nadpisuj: `models/<etap>-<opis>-<ziarno>/`. Najlepszy model wskazuje wpis w dzienniku. W gicie jest tylko `models/najlepszy.npz`, więc innego usuniętego modelu nie da się odzyskać.
+- Modeli nie nadpisuj: `models/<etap>-<opis>-<ziarno>/`. Najlepszy model wskazuje wpis w dzienniku. W gicie są tylko `models/najlepszy.npz` i `models/najlepszy-3-6.npz`, więc innego usuniętego modelu nie da się odzyskać.
 
 ## Limit konta i przerwania
 
