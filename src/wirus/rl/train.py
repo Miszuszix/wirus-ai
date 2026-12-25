@@ -21,11 +21,10 @@ from pathlib import Path
 
 import torch
 from sb3_contrib import MaskablePPO
-from stable_baselines3.common.vec_env import DummyVecEnv
 
 from wirus.bots.arena import play_match
-from wirus.rl.env import WirusEnv
 from wirus.rl.model_bot import export_model
+from wirus.rl.parallel import ParallelWirusEnv
 from wirus.rl.plot import plot_progress
 
 PHASES = ("losowy", "regułowy", "self-play")
@@ -56,8 +55,9 @@ def parse_args():
     parser.add_argument("--minutes", type=float, default=60, help="ile trenować")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", action="store_true", help="wznów z latest.zip")
-    parser.add_argument("--envs", type=int, default=16)
-    parser.add_argument("--steps", type=int, default=1024, help="kroków na środowisko w rundzie")
+    parser.add_argument("--envs", type=int, default=64)
+    parser.add_argument("--processes", type=int, default=5, help="procesy rozgrywające partie")
+    parser.add_argument("--steps", type=int, default=256, help="kroków na środowisko w rundzie")
     parser.add_argument("--batch", type=int, default=1024)
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--lr", type=float, default=3e-4)
@@ -69,10 +69,6 @@ def parse_args():
     parser.add_argument("--sort-colors", action="store_true", help="kolory w stałej kolejności")
     parser.add_argument("--threads", type=int, default=4)
     return parser.parse_args()
-
-
-def make_env(seed, opponents, sort_colors):
-    return lambda: WirusEnv(opponents=opponents, seed=seed, sort_colors=sort_colors)
 
 
 def main():
@@ -93,7 +89,9 @@ def main():
     # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
     first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
     sort_colors = args.sort_colors
-    env = DummyVecEnv([make_env(first_seed + i, opponents, sort_colors) for i in range(args.envs)])
+    env = ParallelWirusEnv(
+        args.envs, args.processes, first_seed, opponents=opponents, sort_colors=sort_colors
+    )
 
     if args.resume:
         model = MaskablePPO.load(model_dir / "latest.zip", env=env, device="cpu")
@@ -160,7 +158,7 @@ def main():
             column, threshold = NEXT_PHASE_AT[state["phase"]]
             if row[column] >= threshold:
                 state["phase"] += 1
-        env.env_method("set_opponents", opponents_for(state["phase"], state["snapshots"]))
+        env.set_opponents(opponents_for(state["phase"], state["snapshots"]))
 
         # Najpierw plik tymczasowy, żeby przerwanie nie zepsuło ostatniego zapisu
         model.save(model_dir / "latest_tmp.zip")
