@@ -31,7 +31,7 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 - Pracujemy etapami, po kolei. Po sygnale startu Claude przechodzi do następnego etapu sam, gdy spełni warunek "Gotowe, gdy". [A]
 - Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Uwagi o strategii"). [A]
 - Gdy zapadnie nowa decyzja, zaktualizuj ten plik, w tym linię "Aktualny etap". [P]
-- **Po każdej małej zmianie w kodzie Claude sam robi commit, bez pytania i bez pusha**, żeby dało się wrócić do poprzedniej wersji. [A]
+- **Po każdej małej zmianie w kodzie Claude sam robi commit, bez pytania i bez pusha**, żeby dało się wrócić do poprzedniej wersji. Push na `main` wolno mu zrobić na koniec każdego etapu. [A]
 - Notatki robocze Claude'a są w `docs/`, zacznij od `docs/README.md`. Claude prowadzi je sam i dba o ich aktualność. [A]
 
 ## Tryb samodzielny
@@ -59,7 +59,7 @@ Miejsca w sieci na 5 przeciwników rezerwujemy mimo to od początku (patrz "Usta
 
 **Granice**
 - Pracuj tylko w katalogu tego projektu, nigdzie indziej. [A]
-- Bez pusha. [A] Bez zmian na GitHubie, w tym `remote`. [P]
+- Push tylko na koniec etapu, zwykły, na `main`. [A] Bez `--force` i bez innych zmian na GitHubie, w tym `remote`. [P]
 - Bez `sudo`, zmian w systemie i w ustawieniach Claude'a. [P]
 - Bez nowych zależności: obecne biblioteki wystarczą. Jeśli jakaś okaże się niezbędna, zapisz to w `docs/decyzje.md` i idź dalej inną drogą. [P]
 - Zasady gry i ustalenia oznaczone [A] zmienia tylko Adrian. Test, który nie zgadza się z zasadami, naprawia się w kodzie, a nie przez zmianę zasad. [P]
@@ -286,7 +286,7 @@ Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PP
 
 ### ✅ Etap 0: środowisko (robi Adrian)
 
-**Ukończony 2026-12-25**, polecenie sprawdzające wypisało `3.13.13 False OK`. [S] Zostało: lokalne repo nie ma jeszcze ustawionego `remote` do GitHuba (krok 2).
+**Ukończony 2026-12-25**, polecenie sprawdzające wypisało `3.13.13 False OK`. [S] Repo jest połączone z GitHubem. [S]
 
 1. Zainstaluj narzędzia:
    ```bash
@@ -345,7 +345,7 @@ wirus-ai/
     rl/               # środowisko, trening, ocena
     cli/              # podgląd, gra w terminalu, doradca
   tests/
-  models/             # zapisane modele (poza gitem)
+  models/             # zapisane modele (w gicie tylko najlepszy.npz)
   runs/               # logi i wykresy (poza gitem)
 ```
 

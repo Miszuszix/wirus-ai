@@ -64,8 +64,7 @@ Pełny opis i sposób zmiany jest w [decyzje.md](decyzje.md):
 ## Czego nie ma
 
 - Gry i dobrego doradcy dla 3-6 graczy (etap 7 i druga część etapu 8). To następny krok.
-- Kopii modelu poza laptopem: `models/` jest poza gitem. Najważniejszy plik to `models/najlepszy.npz`.
-- Niczego nie wypchnąłem na GitHuba, wszystko jest w lokalnych commitach.
+- Kopii pozostałych modeli poza laptopem. Najlepszy, `models/najlepszy.npz`, jest w repo (dodany po sesji).
 
 ## Co sprawdź sam
 

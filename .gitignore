@@ -9,8 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
-# Zapisane modele, logi i wykresy
-/models/
+# Zapisane modele (w repo jest tylko najlepszy), logi i wykresy
+/models/*
+!/models/najlepszy.npz
 /runs/
 
 # Pamięć podręczna narzędzi

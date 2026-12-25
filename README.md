@@ -67,7 +67,7 @@ uv run python -m wirus.rl.train --name moj-model --minutes 60
 - Wykres postępów: `runs/<nazwa>/progress.png`, dane: `progress.csv`.
 - `--resume` wznawia przerwany trening o tej samej nazwie.
 
-Domyślny model to `models/najlepszy.npz`. Katalogi `models/` i `runs/` są poza gitem, więc po sklonowaniu repo trzeba je skopiować ręcznie albo trenować od nowa.
+Domyślny model to `models/najlepszy.npz`. Jest w repo, więc po sklonowaniu od razu działa. Pozostałe modele i katalog `runs/` są poza gitem.
 
 ## Testy
 

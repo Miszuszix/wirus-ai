@@ -5,7 +5,7 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 ## Teraz
 
 - Sesja samodzielna zakończona 2026-12-25 ok. 6:50, wcześniej niż termin. Cel (gra 1 na 1 i doradca dla 2 graczy) osiągnięty, limit 4 godzin treningu na sesję wykorzystany. Raport: [raport.md](raport.md).
-- Najlepszy model: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz`. Tylko na laptopie, poza gitem.
+- Najlepszy model: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz`. `najlepszy.npz` jest w gicie, reszta modeli tylko na laptopie.
 - Zadania w tle: brak.
 - Następny krok, po sygnale Adriana: etap 7. Przemyśleć najpierw: `train.py` i `ParallelWirusEnv` mają na stałe 2 graczy (`num_players` w `WirusEnv` już jest), `opponents_for` i `play_match` w ocenie też trzeba rozszerzyć na większe stoły. Wejście i wyjście sieci mają już miejsca na 6 osób, więc można zacząć od wag modelu 1 na 1.
 - Do przemyślenia: model bywa zbyt pewny siebie (entropia 0,16) i lubi wyrzucać całą rękę. Symulacje nie pokazują, żeby to szkodziło, ale zakładają, że dalej gra ten sam model.

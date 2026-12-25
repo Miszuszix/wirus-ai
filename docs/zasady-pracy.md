@@ -10,7 +10,7 @@ uv run python -m wirus.cli.X  # uruchomienie modułu (gdy powstanie)
 
 ## Commity
 
-- Po każdej małej, działającej zmianie w kodzie robię commit sam, bez pytania. **Bez pusha.**
+- Po każdej małej, działającej zmianie w kodzie robię commit sam, bez pytania. **Push na `main` tylko na koniec etapu.**
 - Przed commitem: `uv run pytest` przechodzi i `git status` nie pokazuje niczego obcego.
 - Jeden commit to jedna rzecz. Opis po polsku, konkretny: "Silnik: zagrywanie wirusów", nie "poprawki".
 - Jeśli w katalogu są niezapisane zmiany Adriana, dodaję tylko swoje pliki po nazwie, bez `git add -A`.
@@ -42,4 +42,4 @@ uv run python -m wirus.cli.X  # uruchomienie modułu (gdy powstanie)
 - `python` w terminalu to systemowy 3.15 z mise. Zawsze `uv run` albo `.venv/bin/python`.
 - 7 GiB RAM: mało równoległych środowisk, uważać na wielkość bufora przy treningu.
 - Import torch i sb3 trwa. Testy silnika nie mogą ich importować.
-- `models/` i `runs/` są poza gitem, więc po świeżym klonie ich nie ma. Kod ma je tworzyć sam.
+- `models/` (oprócz `najlepszy.npz`) i `runs/` są poza gitem, więc po świeżym klonie ich nie ma. Kod ma je tworzyć sam.
