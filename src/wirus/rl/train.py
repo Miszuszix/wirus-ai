@@ -39,8 +39,11 @@ PHASES = ("losowy", "regułowy", "self-play")
 NEXT_PHASE_AT = {0: ("vs_random", 0.90), 1: ("vs_rules", 0.45)}
 POOL_SIZE = 12  # ile starszych wersji trzymamy w puli self-play
 
-FIELDS = ["steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance", "vs_start"]
-FIELDS += ["rules_3", "rules_4", "rules_5", "rules_6"]  # stoły z samymi botami regułowymi
+FIELDS = [
+    "steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance",
+    "vs_start", "rules_3", "rules_4", "rules_5", "rules_6",
+]  # fmt: skip
+# rules_3 do rules_6: stół na tyle osób, gdzie reszta to boty regułowe
 
 
 def opponents_for(phase, snapshots):

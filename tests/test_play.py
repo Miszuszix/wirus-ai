@@ -38,8 +38,8 @@ def test_quit(monkeypatch, answers):
         ask_number("? ", 1, 5)
 
 
-@pytest.mark.parametrize("seed", range(5))
-def test_whole_game_with_garbage_input(monkeypatch, capsys, seed):
+@pytest.mark.parametrize("players, seed", [(2, 0), (2, 1), (2, 2), (3, 3), (6, 4)])
+def test_whole_game_with_garbage_input(monkeypatch, capsys, players, seed):
     # Co drugi wpis to bzdura, reszta to losowe numery (za duże są odrzucane).
     rng = random.Random(seed)
 
@@ -47,7 +47,8 @@ def test_whole_game_with_garbage_input(monkeypatch, capsys, seed):
         return rng.choice(["x", "", "999", str(rng.randint(1, 12)), str(rng.randint(1, 12))])
 
     monkeypatch.setattr("builtins.input", fake_input)
-    play.play_one_game(RandomBot(rng), ["Ty", "Bot"], random.Random(seed), lambda: None)
+    names = ["Ty"] + [f"Bot {number}" for number in range(1, players)]
+    play.play_one_game(RandomBot(rng), names, random.Random(seed), lambda: None)
     text = capsys.readouterr().out
     assert "Wygrywa" in text
     assert "zdrowe 4/4" in text

@@ -2,6 +2,7 @@
 
 Użycie: uv run python -m wirus.cli.play
 Przydatne opcje:
+    --players 4          Ty i trzy boty (od 2 do 6 graczy)
     --bot rules          gra z botem regułowym zamiast z modelem
     --think 2            bot przed ruchem liczy symulacje przez 2 sekundy (mocniejszy)
     --seed 5             powtarzalne rozdanie
@@ -55,7 +56,8 @@ def ask_move(game, names, get_advisor):
 
 
 def play_one_game(bot, names, rng, get_advisor):
-    game = Game(2, rng)
+    """Jedna partia. Wszyscy oprócz człowieka grają tym samym botem."""
+    game = Game(len(names), rng)
     print(f"\nZaczyna {names[game.current]}.")
     while game.winner is None:
         player = game.current
@@ -73,7 +75,8 @@ def play_one_game(bot, names, rng, get_advisor):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Gra z botem w terminalu, 1 na 1")
+    parser = argparse.ArgumentParser(description="Gra z botami w terminalu")
+    parser.add_argument("--players", type=int, default=2, choices=range(2, 7), help="ilu graczy")
     parser.add_argument("--bot", default="model", help="model, rules, random albo plik .npz")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="plik modelu .npz")
     parser.add_argument("--think", type=float, default=0, help="sekundy symulacji na ruch bota")
@@ -109,9 +112,12 @@ def main():
         else:
             path = require_model(args.model) if args.bot == "model" else args.bot
             bot = make_bot(path, random.Random(rng.random()))
-        print("Wirus! 1 na 1. Wygrywa pierwszy z 4 zdrowymi organami. q kończy grę.")
+        names = ["Ty", "Bot"]
+        if args.players > 2:
+            names = ["Ty"] + [f"Bot {number}" for number in range(1, args.players)]
+        print(f"Wirus!, graczy: {args.players}. Wygrywa pierwszy z 4 zdrowymi organami. q kończy grę.")
         while True:
-            play_one_game(bot, ["Ty", "Bot"], rng, get_advisor)
+            play_one_game(bot, names, rng, get_advisor)
             if ask_number("Jeszcze jedna partia? 1 = tak, 0 = nie: ", 0, 1) == 0:
                 break
     except Quit:
