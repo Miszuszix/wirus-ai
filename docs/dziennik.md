@@ -4,11 +4,27 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- Sesja samodzielna zakończona 2026-12-25 ok. 6:50, wcześniej niż termin. Cel (gra 1 na 1 i doradca dla 2 graczy) osiągnięty, limit 4 godzin treningu na sesję wykorzystany. Raport: [raport.md](raport.md).
-- Najlepszy model: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz`. `najlepszy.npz` jest w gicie, reszta modeli tylko na laptopie.
-- Zadania w tle: brak.
-- Następny krok, po sygnale Adriana: etap 7. Przemyśleć najpierw: `train.py` i `ParallelWirusEnv` mają na stałe 2 graczy (`num_players` w `WirusEnv` już jest), `opponents_for` i `play_match` w ocenie też trzeba rozszerzyć na większe stoły. Wejście i wyjście sieci mają już miejsca na 6 osób, więc można zacząć od wag modelu 1 na 1.
-- Do przemyślenia: model bywa zbyt pewny siebie (entropia 0,16) i lubi wyrzucać całą rękę. Symulacje nie pokazują, żeby to szkodziło, ale zakładają, że dalej gra ten sam model.
+- **Etap 7 w toku** (start na sygnał Adriana 2026-12-25 ok. 13:45). Limit etapu: 4 podejścia, 10 godzin treningu.
+- Gotowe: losowa liczba graczy w środowisku, `train.py --big-tables`, `scripts/evaluate_tables.py`, `scripts/check_advisor.py`, `play --players N`.
+- W tle: próba 2 x 6 minut `proba7-kopia` i `proba7-bez`, limit 12 minut. Pytanie: czy start z wagami przeciwnika 1 skopiowanymi na miejsca 2-5 (`--copy-seats`) uczy się szybciej.
+- Następny krok: wybrać wariant startu, uruchomić właściwy trening `etap7-a` przez `scripts/train.sh`.
+- Najlepszy model 1 na 1: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz`. Tylko on jest w gicie.
+
+## Etap 7
+
+Punkt wyjścia, model 1 na 1 przy większym stole (2000 partii na wynik):
+
+| Graczy | Z losowymi | Z regułowymi | Równa gra |
+|---|---|---|---|
+| 3 | 96,0% | 33,4% | 33,3% |
+| 4 | 93,7% | 28,4% | 25,0% |
+| 5 | 90,1% | 20,2% | 20,0% |
+| 6 | 86,9% | 13,2% | 16,7% |
+
+- Silnik: po 3000 losowych partii dla 3, 4, 5 i 6 graczy z kontrolą niezmienników, zero błędów.
+- Model 1 na 1 atakuje prawie tylko gracza na miejscu 1 (757 z 794 ataków przy 6 osobach), bo innych miejsc nigdy nie widział.
+- Samo skopiowanie wag na miejsca 2-5, bez uczenia, pogarsza grę (4 osoby, regułowi: 27,4% -> 11,7%, 3000 partii). Gry 1 na 1 nie zmienia.
+- Pierwsza próba treningu wisiała 75 minut i nie dała wyniku: w jej trakcie zmieniłem nazwę funkcji w `arena.py`, procesy oceny padły, a `multiprocessing.Pool` czekał bez końca. Teraz pada z błędem, a długie treningi startują przez `scripts/train.sh` (kopia kodu, limit czasu).
 
 ## Podejścia do treningu (etap 5)
 

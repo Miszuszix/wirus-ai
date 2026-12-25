@@ -39,6 +39,8 @@ Uprawnienia i granice są w CLAUDE.md, w sekcji "Tryb samodzielny". Tu jest spos
 ## Długie zadania
 
 - Wszystko powyżej ok. 2 minut uruchamiaj w tle, z logiem w `runs/<nazwa>/`.
+- Treningi uruchamiaj przez `scripts/train.sh`: działa na kopii kodu, więc można edytować `src/`, i ma limit czasu. Każde inne zadanie w tle też dostaje `timeout`.
+- Po uruchomieniu zadania w tle sprawdź po pierwszej ocenie, czy naprawdę idzie dalej.
 - Przed pełnym treningiem zrób próbę na 1-2 minuty: czy działa, ile ma kroków na sekundę, ile bierze RAM-u. Z tego wylicz czas całości.
 - Jeden trening naraz. W tym czasie rób lekkie rzeczy: kod, testy, dokumentację.
 - Oceny i duże serie partii dziel na niezależne części z różnymi ziarnami, najwyżej 4 procesy, a przy trwającym treningu 1.
