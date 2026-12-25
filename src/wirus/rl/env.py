@@ -21,15 +21,26 @@ MAX_TURNS = 400
 class WirusEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, opponents=(("random", 1.0),), num_players=2, seed=0, sort_colors=False):
-        """opponents: pary (nazwa bota, waga losowania)."""
+    def __init__(
+        self, opponents=(("random", 1.0),), tables=((2, 1.0),), seed=0, sort_colors=False
+    ):  # fmt: skip
+        """opponents: pary (nazwa bota, waga losowania).
+
+        tables: pary (liczba graczy, waga losowania). Liczba graczy jest
+        losowana przed każdą partią.
+        """
         self.sort_colors = sort_colors
         self.observation_space = gym.spaces.Box(0.0, 3.0, (OBSERVATION_SIZE,), np.float32)
         self.action_space = gym.spaces.Discrete(NUM_ACTIONS)
-        self.num_players = num_players
         self.rng = random.Random(f"trening-{seed}")
         self.bot_cache = {}
         self.set_opponents(opponents)
+        self.set_tables(tables)
+
+    def set_tables(self, tables):
+        """Zmienia liczbę graczy przy stole. Działa od następnej partii."""
+        self.table_sizes = [size for size, _ in tables]
+        self.table_weights = [weight for _, weight in tables]
 
     def set_opponents(self, opponents):
         """Zmienia pulę przeciwników. Działa od następnej partii."""
@@ -51,11 +62,14 @@ class WirusEnv(gym.Env):
         # Partia, w której przeciwnik wygra przed moim ruchem, niczego nie uczy.
         # Przy pustym stole to niemożliwe, ale pętla kosztuje tyle co nic.
         while True:
-            self.game = Game(self.num_players, self.rng)
-            self.agent = self.rng.randrange(self.num_players)
+            num_players = self.table_sizes[0]
+            if len(self.table_sizes) > 1:
+                num_players = self.rng.choices(self.table_sizes, self.table_weights)[0]
+            self.game = Game(num_players, self.rng)
+            self.agent = self.rng.randrange(num_players)
             self.bots = {
                 player: self._random_opponent()
-                for player in range(self.num_players)
+                for player in range(num_players)
                 if player != self.agent
             }
             self._play_until_agent_decides()

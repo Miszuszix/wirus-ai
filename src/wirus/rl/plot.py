@@ -26,7 +26,12 @@ def plot_progress(csv_path, png_path):
     if rows[-1].get("vs_start"):
         values = [100 * float(r["vs_start"]) for r in rows]
         axis.plot(steps, values, label="z modelem startowym")
-    axis.axhline(50, color="gray", linewidth=1, linestyle="--", label="równa gra (50%)")
+    for n in range(3, 7):
+        if rows[-1].get(f"rules_{n}"):
+            values = [100 * float(r[f"rules_{n}"]) for r in rows]
+            label = f"{n} graczy, reszta regułowi (równa gra: {100 / n:.0f}%)"
+            axis.plot(steps, values, label=label)
+    axis.axhline(50, color="gray", linewidth=1, linestyle="--", label="równa gra 1 na 1 (50%)")
 
     # Pionowa kreska tam, gdzie zmieniła się faza curriculum
     height = 2
@@ -39,8 +44,8 @@ def plot_progress(csv_path, png_path):
     axis.set_ylim(0, 104)
     axis.set_xlabel("kroki treningu (miliony)")
     axis.set_ylabel("wygrane partie (%)")
-    axis.set_title("Postępy uczenia, gra 1 na 1")
-    axis.legend(loc="lower right")
+    axis.set_title("Postępy uczenia")
+    axis.legend(fontsize="small")
     axis.grid(alpha=0.3)
     figure.tight_layout()
     figure.savefig(png_path, dpi=120)

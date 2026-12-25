@@ -36,6 +36,10 @@ def _worker(pipe, parent_pipes, seeds, settings):
             for env in envs:
                 env.set_opponents(data)
             pipe.send(None)
+        elif command == "set_tables":
+            for env in envs:
+                env.set_tables(data)
+            pipe.send(None)
         elif command == "close":
             return
 
@@ -106,8 +110,14 @@ class ParallelWirusEnv(VecEnv):
         return observations, rewards, dones, infos
 
     def set_opponents(self, opponents):
+        self._send_to_all("set_opponents", opponents)
+
+    def set_tables(self, tables):
+        self._send_to_all("set_tables", tables)
+
+    def _send_to_all(self, command, data):
         for pipe in self.pipes:
-            pipe.send(("set_opponents", opponents))
+            pipe.send((command, data))
         for pipe in self.pipes:
             pipe.recv()
 

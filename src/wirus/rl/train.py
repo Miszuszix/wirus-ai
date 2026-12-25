@@ -1,14 +1,18 @@
-"""Trening MaskablePPO 1 na 1 z coraz trudniejszymi przeciwnikami.
+"""Trening MaskablePPO z coraz trudniejszymi przeciwnikami i coraz większym stołem.
 
 Curriculum:
     1. bot losowy, aż model wygrywa z nim zdecydowaną większość partii,
     2. bot regułowy (z domieszką losowego), aż model gra z nim jak równy,
     3. self-play: starsze wersje modelu plus bot regułowy.
 
+Większe stoły (--big-tables, start z modelu 1 na 1): po kolei 3, 4, 5 i 6
+osób z domieszką mniejszych stołów, na końcu losowo od 2 do 6 osób.
+
 Użycie:
     uv run python -m wirus.rl.train --name etap5-a --minutes 60
     uv run python -m wirus.rl.train --name etap5-a --minutes 60 --resume
     uv run python -m wirus.rl.train --name etap5-c --start-from etap5-b ...
+    uv run python -m wirus.rl.train --name etap7-a --start-from etap5-c --big-tables ...
 
 Wyniki: models/<name>/ (checkpointy, latest.zip, best.npz)
         runs/<name>/progress.csv i progress.png
@@ -28,6 +32,7 @@ from wirus.bots.arena import play_match
 from wirus.rl.model_bot import export_model
 from wirus.rl.parallel import ParallelWirusEnv
 from wirus.rl.plot import plot_progress
+from wirus.rl.seats import copy_to_other_seats
 
 PHASES = ("losowy", "regułowy", "self-play")
 # Próg wygranych w szybkiej ocenie, po którym zaczyna się następna faza
@@ -35,6 +40,7 @@ NEXT_PHASE_AT = {0: ("vs_random", 0.90), 1: ("vs_rules", 0.45)}
 POOL_SIZE = 12  # ile starszych wersji trzymamy w puli self-play
 
 FIELDS = ["steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance", "vs_start"]
+FIELDS += ["rules_3", "rules_4", "rules_5", "rules_6"]  # stoły z samymi botami regułowymi
 
 
 def opponents_for(phase, snapshots):
@@ -51,8 +57,24 @@ def opponents_for(phase, snapshots):
     return weights
 
 
+def tables_for(minutes, stage_minutes):
+    """Etap większych stołów: (opis, pary (liczba graczy, waga losowania))."""
+    size = 3 + int(minutes / stage_minutes) if stage_minutes > 0 else 7
+    if size > 6:
+        return "2-6 graczy", [(n, 1.0) for n in range(2, 7)]
+    # Mniejsze stoły zostają w domieszce, żeby model ich nie zapomniał.
+    smaller = [(n, 0.4 / (size - 2)) for n in range(2, size)]
+    return f"{size} graczy", [*smaller, (size, 0.6)]
+
+
+def big_table_score(row):
+    """Średnia po stołach 2-6: ile razy więcej wygranych niż przy równej grze."""
+    ratios = [2 * row["vs_rules"]] + [n * row[f"rules_{n}"] for n in range(3, 7)]
+    return sum(ratios) / len(ratios)
+
+
 def parse_args():
-    parser = argparse.ArgumentParser(description="Trening MaskablePPO 1 na 1")
+    parser = argparse.ArgumentParser(description="Trening MaskablePPO")
     parser.add_argument("--name", required=True, help="nazwa podejścia, np. etap5-a")
     parser.add_argument("--minutes", type=float, default=60, help="ile trenować")
     parser.add_argument("--seed", type=int, default=0)
@@ -75,6 +97,13 @@ def parse_args():
     parser.add_argument("--eval-games", type=int, default=1000)
     parser.add_argument("--sort-colors", action="store_true", help="kolory w stałej kolejności")
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--big-tables", action="store_true", help="stoły 3-6 osób")
+    parser.add_argument(
+        "--stage-minutes", type=float, default=15, help="ile minut na każdy rozmiar stołu 3-6"
+    )
+    parser.add_argument(
+        "--copy-seats", action="store_true", help="na start skopiuj wagi przeciwnika 1 na 2-5"
+    )
     return parser.parse_args()
 
 
@@ -109,20 +138,30 @@ def main():
         state["snapshots"] = source["snapshots"]
         state["sort_colors"] = source.get("sort_colors", False)
         state["reference"] = str(source_dir / "best.npz")
+    state["big_tables"] = args.big_tables
     if args.resume:
         state = json.loads((model_dir / "state.json").read_text())
         state.setdefault("reference", None)
         state.setdefault("sort_colors", False)
+        state.setdefault("big_tables", False)
         # To zmienia znaczenie wejścia sieci, więc liczy się zapis, nie opcja.
         # Rozmiar sieci, --gamma, --batch, --epochs i --steps też są z zapisu.
         print(f"Wznawiam, sort_colors={state['sort_colors']}", flush=True)
 
+    tables = [(2, 1.0)]
+    if state["big_tables"]:
+        table_name, tables = tables_for(state["minutes"], args.stage_minutes)
     opponents = opponents_for(state["phase"], state["snapshots"])
     # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
     first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
     sort_colors = state["sort_colors"]
     env = ParallelWirusEnv(
-        args.envs, args.processes, first_seed, opponents=opponents, sort_colors=sort_colors
+        args.envs,
+        args.processes,
+        first_seed,
+        opponents=opponents,
+        tables=tables,
+        sort_colors=sort_colors,
     )
 
     if args.resume:
@@ -149,6 +188,22 @@ def main():
         if source_dir is not None:
             source_model = MaskablePPO.load(source_dir / "latest.zip", device="cpu")
             model.policy.load_state_dict(source_model.policy.state_dict())
+        if args.copy_seats:
+            network = model.policy.mlp_extractor
+            with torch.no_grad():
+                copy_to_other_seats(
+                    [network.policy_net[0].weight, network.value_net[0].weight],
+                    model.policy.action_net.weight,
+                    model.policy.action_net.bias,
+                )
+        if state["big_tables"]:
+            # Modele 1 na 1 nie umieją grać przy większym stole, więc pula
+            # przeciwników zaczyna się od nowa.
+            first = model_dir / "step0000000000.npz"
+            export_model(model, first, sort_colors)
+            state["snapshots"] = [str(first)]
+            state["reference"] = str(first)  # pilnuje, czy gra 1 na 1 nie słabnie
+            env.set_opponents(opponents_for(state["phase"], state["snapshots"]))
         (run_dir / "settings.json").write_text(json.dumps(vars(args), indent=2))
 
     csv_path = run_dir / "progress.csv"
@@ -179,11 +234,16 @@ def main():
         state["snapshots"].append(str(snapshot))
         # Ocena na ziarnach innych niż w treningu, co ocenę te same partie
         row = {"steps": steps, "phase": PHASES[state["phase"]]}
-        opponents = [("vs_random", "random"), ("vs_rules", "rules")]
+        opponents = [("vs_random", ["random"]), ("vs_rules", ["rules"])]
         if state["reference"]:
-            opponents.append(("vs_start", state["reference"]))
-        for column, bot in opponents:
-            wins, _ = play_match([str(snapshot), bot], args.eval_games, seed=500_000, processes=2)
+            opponents.append(("vs_start", [state["reference"]]))
+        if state["big_tables"]:
+            row["phase"] = table_name
+            opponents += [(f"rules_{n}", ["rules"] * (n - 1)) for n in range(3, 7)]
+        for column, bots in opponents:
+            names = [str(snapshot), *bots]
+            # Trening w tym czasie stoi, więc ocena może zająć te same rdzenie.
+            wins, _ = play_match(names, args.eval_games, seed=500_000, processes=args.processes)
             row[column] = wins[0] / args.eval_games
         logged = model.logger.name_to_value
         row["entropy"] = round(-float(logged.get("train/entropy_loss", 0.0)), 3)
@@ -193,6 +253,8 @@ def main():
 
         # Najlepszy model: średnia z meczów z botem regułowym i modelem startowym
         score = (row["vs_rules"] + row.get("vs_start", row["vs_rules"])) / 2
+        if state["big_tables"]:
+            score = big_table_score(row)
         if score > state["best"]:
             state["best"] = score
             export_model(model, model_dir / "best.npz", sort_colors)
@@ -201,6 +263,9 @@ def main():
             if row[column] >= threshold:
                 state["phase"] += 1
         env.set_opponents(opponents_for(state["phase"], state["snapshots"]))
+        if state["big_tables"]:
+            table_name, tables = tables_for(state["minutes"], args.stage_minutes)
+            env.set_tables(tables)
 
         # Najpierw plik tymczasowy, żeby przerwanie nie zepsuło ostatniego zapisu
         model.save(model_dir / "latest_tmp.zip")

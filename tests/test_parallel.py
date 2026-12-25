@@ -7,7 +7,11 @@ from wirus.rl.parallel import ParallelWirusEnv
 
 
 def test_parallel_equals_sequential():
-    settings = {"opponents": (("rules", 1.0),), "sort_colors": True}
+    settings = {
+        "opponents": (("rules", 1.0),),
+        "tables": ((2, 1.0), (4, 1.0)),
+        "sort_colors": True,
+    }
     parallel = ParallelWirusEnv(5, 2, first_seed=100, **settings)
     single = [WirusEnv(seed=100 + i, **settings) for i in range(5)]
     rng = np.random.default_rng(0)
