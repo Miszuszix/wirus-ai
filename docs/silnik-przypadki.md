@@ -1,6 +1,6 @@
 # Silnik: zasady jako warunki i lista testów
 
-Wyciąg z CLAUDE.md w postaci do kodu. Przy testach zaznaczaj `[x]`, gdy istnieją i przechodzą.
+Wyciąg z CLAUDE.md w postaci do kodu. Przy testach zaznaczaj `[x]`, gdy istnieją i przechodzą. Etap 2 kończy się dopiero, gdy zaznaczone są wszystkie. Nowy trudny przypadek dopisz do listy.
 
 ## Dopasowanie kolorów
 
@@ -77,4 +77,4 @@ Tura i talia
 
 - Epidemia to dopasowanie wirusów do organów. Wirusów jest najwyżej 5, więc wystarczy prosta rekurencja: wypisz wszystkie rozłożenia i zostaw te z maksimum.
 - Tura po Rękawicy nie wymaga osobnej flagi: gracz z pustą ręką tylko dobiera.
-- Pusta talia i pusty stos naraz: przy 2-5 graczach niemożliwe. Na stole leży najwyżej 21 organów + 20 szczepionek + 11 wirusów = 52 karty, a w rękach najwyżej 15, razem 67 < 68. Przy 6 graczach skrajnie nieprawdopodobne, sprawa jest w "Pytaniach otwartych" w CLAUDE.md.
+- Pusta talia i pusty stos naraz: przy 2-5 graczach niemożliwe. Na stole leży najwyżej 21 organów + 20 szczepionek + 11 wirusów = 52 karty, a w rękach najwyżej 15, razem 67 < 68. Przy 6 graczach skrajnie nieprawdopodobne. Tymczasowo gracz dobiera tyle, ile jest ("Pytania otwarte" w CLAUDE.md).

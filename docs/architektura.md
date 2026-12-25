@@ -1,6 +1,6 @@
 # Architektura
 
-Moduły poza `__init__.py` to plan, nie stan. Dopisuj pliki, gdy powstają.
+Moduły poza `__init__.py` to plan, nie stan. Aktualizuj ten plik w tym samym commicie, w którym powstaje moduł. Odejście od planu jest w porządku, jeśli powód trafi do [decyzje.md](decyzje.md).
 
 ## Kierunek zależności
 

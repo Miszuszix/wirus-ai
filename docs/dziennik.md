@@ -5,8 +5,10 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 ## Teraz
 
 - Etapy 0 i 1 ukończone. Logiki gry jeszcze nie ma.
-- Następny krok: etap 2 (silnik 1 na 1), dopiero po zgodzie Adriana.
-- Kolejność w etapie 2 (propozycja): karty i talia, ciało i stany organów, wirusy i szczepionki, terapie, tura i dobieranie, lista legalnych ruchów, wygrana.
+- Tryb samodzielny przygotowany, **czeka na sygnał startu od Adriana**.
+- Pierwszy krok po sygnale: etap 2, plik `cards.py` z testami.
+- Zadania w tle: brak. Najlepszy model: brak.
+- Kolejność w etapie 2: karty i talia, ciało i stany organów, wirusy i szczepionki, terapie, tura i dobieranie, lista legalnych ruchów, wygrana.
 
 ## 2026-12-25
 
@@ -14,6 +16,10 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - Próbny `MaskablePPO` (2048 kroków, zabawkowe środowisko) trwał 45 s razem z importami. To nie jest miara szybkości treningu Wirusa.
 - Dodany `build-system` (uv_build), żeby `import wirus` działał bez kombinowania ze ścieżkami.
 - Usunięty przykładowy `main.py` od uv (jest w pierwszym commicie).
+
+- Laptop w chwili sprawdzania: bateria 17% bez ładowarki, ok. 1,7 GB wolnego RAM-u, PyCharm zajmował 1,9 GB.
+- Zamknięcie klapy usypia laptopa na baterii, a z ładowarką nie. Aplikacja blokuje usypianie z bezczynności.
+- Konto Pro bez dodatkowego użycia: po wyczerpaniu limitu 5-godzinnego praca staje do odnowienia.
 
 ## Pomiary
 

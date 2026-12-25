@@ -5,7 +5,9 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
 
-**Aktualny etap: 1 ukończony (2026-12-25). Następny: etap 2 (silnik), czeka na zgodę Adriana. Logiki gry jeszcze nie ma.**
+**Aktualny etap: 1 ukończony (2026-12-25). Następny: etap 2 (silnik). Logiki gry jeszcze nie ma.**
+
+**Tryb: samodzielny, CZEKA NA SYGNAŁ STARTU od Adriana.** Bez wyraźnego sygnału nie zaczynaj etapu 2. Po sygnale zmień tę linię na "Tryb: samodzielny, W TOKU od <data>".
 
 ## Jak czytać ten plik
 
@@ -21,16 +23,49 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 
 ## Zasady pracy dla Claude'a
 
-- **Niczego nie zakładaj.** Jeśli czegoś nie ma w tym pliku, zapytaj. [A]
+- **Niczego nie zakładaj.** Jeśli czegoś nie ma w tym pliku, zapytaj. [A] W trybie samodzielnym, gdy nie ma kogo zapytać, działa procedura z sekcji "Tryb samodzielny". [P]
 - Claude pisze kod, Adrian go czyta i zadaje pytania. [A]
 - Adrian zna podstawy Pythona [A], więc kod ma być prosty: bez sprytnych skrótów, z komentarzem przy nieoczywistych miejscach. [P]
 - **Nazwy w kodzie po angielsku, komentarze po polsku.** [A]
 - Rozmowa po polsku, luźno i bezpośrednio. Wyraźnie oddzielaj to, co sprawdzone, od domysłów. [A]
-- Pracujemy etapami. Nie zaczynaj kolejnego etapu bez zgody Adriana. [P]
+- Pracujemy etapami, po kolei. Po sygnale startu Claude przechodzi do następnego etapu sam, gdy spełni warunek "Gotowe, gdy". [A]
 - Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Uwagi o strategii"). [A]
 - Gdy zapadnie nowa decyzja, zaktualizuj ten plik, w tym linię "Aktualny etap". [P]
 - **Po każdej małej zmianie w kodzie Claude sam robi commit, bez pytania i bez pusha**, żeby dało się wrócić do poprzedniej wersji. [A]
 - Notatki robocze Claude'a są w `docs/`, zacznij od `docs/README.md`. Claude prowadzi je sam i dba o ich aktualność. [A]
+
+## Tryb samodzielny
+
+Adrian oddał Claude'owi pełną kontrolę nad projektem i chce go zostawiać na noc. [A] Szczegółowa procedura: `docs/tryb-samodzielny.md`.
+
+**Co Claude robi sam** [A]
+- Rozwija kod, testuje, sprawdza własną pracę i zgodność z tym plikiem.
+- Commituje, a w razie problemów cofa zmiany.
+- Pracuje od sygnału startu, aż projekt będzie skończony.
+- Może zlecać mniejsze zadania subagentom (np. Sonnet), ale sam ich pilnuje i odpowiada za wynik.
+
+**Granice**
+- Pracuj tylko w katalogu tego projektu, nigdzie indziej. [A]
+- Bez pusha. [A] Bez zmian na GitHubie, w tym `remote`. [P]
+- Bez `sudo`, zmian w systemie i w ustawieniach Claude'a. [P]
+- Bez nowych zależności: obecne biblioteki wystarczą. Jeśli jakaś okaże się niezbędna, zapisz to w `docs/decyzje.md` i idź dalej inną drogą. [P]
+- Zasady gry i ustalenia oznaczone [A] zmienia tylko Adrian. Test, który nie zgadza się z zasadami, naprawia się w kodzie, a nie przez zmianę zasad. [P]
+
+**Gdy czegoś brakuje, a Adriana nie ma** [P]
+1. Sprawdź ten plik i `docs/decyzje.md`.
+2. Sprawa techniczna (kodowanie stanu, akcje, nagroda, parametry): zdecyduj sam i zapisz powód w `docs/decyzje.md`.
+3. Luka w zasadach gry: wybierz wariant najbliższy instrukcji, zrób z niego przełącznik lub jedno łatwe do zmiany miejsce, zapisz w "Pytaniach otwartych" i pracuj dalej.
+4. Nie stój w miejscu. Zatrzymaj się dopiero, gdy nic więcej nie da się zrobić bez Adriana.
+
+**Uczciwość** [P]
+- Etap jest ukończony tylko wtedy, gdy warunek "Gotowe, gdy" został zmierzony. Wynik i liczba partii trafiają do `docs/dziennik.md`.
+- Jeśli celu nie da się osiągnąć w limicie prób, zapisz prawdziwy wynik i oznacz etap ⚠️, a nie ✅.
+
+**Projekt jest skończony, gdy** [P]
+- wszystkie 5 punktów z "Co ma powstać" działa i zostało sprawdzone przez uruchomienie,
+- etapy 2-8 są oznaczone ✅ albo ⚠️ z opisem,
+- wszystkie testy przechodzą, a `README.md` tłumaczy, jak wszystko uruchomić,
+- `docs/raport.md` podsumowuje dla Adriana: co działa, jakie są wyniki, czego nie udało się zrobić, jakie decyzje zapadły bez niego i co powinien sprawdzić sam.
 
 ## Kontekst
 
@@ -201,7 +236,7 @@ Graficznego interfejsu nie wybrał. [A]
   - Możliwe zastosowania [W]: dać przeciwnikowi organ, żeby Epidemia miała gdzie przenieść wirusa, albo rozbudować jego ciało przed Błędem lekarskim.
 - Losowość zawsze z podanym ziarnem (seed), żeby dało się odtworzyć partię. [P]
 
-Kodowanie stanu, lista akcji i nagroda **nie są jeszcze zaprojektowane**. Ustalimy je w etapie 4.
+Kodowanie stanu, lista akcji i nagroda **nie są jeszcze zaprojektowane**. Projektuje je Claude w etapie 4 i zapisuje w `docs/decyzje.md`. Nagroda nie może podpowiadać strategii.
 
 ### Sprzęt i narzędzia [A]
 
@@ -232,7 +267,9 @@ Ten zestaw (Python 3.13.18, wersje z tabeli, torch z PyPI) zainstalował się w 
 
 ## Etapy projektu
 
-Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Dokładny podział etapów 2-8 to propozycja. [P]
+Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Dokładny podział etapów 2-8 oraz progi i limity w "Gotowe, gdy" to propozycja. [P]
+
+"Dolna granica" oznacza dolny koniec 95% przedziału ufności odsetka wygranych. Miejsca startowe zawsze losowe, ziarna inne niż w treningu.
 
 ### ✅ Etap 0: środowisko (robi Adrian)
 
@@ -307,7 +344,12 @@ wirus-ai/
 - Lista wszystkich legalnych ruchów w danej sytuacji.
 - Testy trudnych przypadków: wielokolorowe organy, wirusy i szczepionki (tabela z przykładem), Epidemia z maksymalnym przeniesieniem, uodpornienie, wygrana w cudzej turze, tura po Rękawicy, tasowanie stosu.
 
-**Gotowe, gdy** testy przechodzą.
+**Gotowe, gdy:**
+- cała lista z `docs/silnik-przypadki.md` ma testy i wszystkie przechodzą;
+- 10 000 partii z losowymi ruchami przechodzi bez złamania niezmienników z tego pliku;
+- osobny przegląd kodu względem "Zasad gry" nie znajduje rozbieżności.
+
+Silnik od razu obsługuje 2-6 graczy, ale w tym etapie najważniejsze jest 1 na 1.
 
 ### Etap 3: boty bez uczenia i podgląd
 
@@ -315,39 +357,61 @@ wirus-ai/
 - Bot regułowy z ręcznie pisanymi regułami: przeciwnik i punkt odniesienia dla PPO.
 - Podgląd partii ruch po ruchu w terminalu.
 
-**Gotowe, gdy** bot regułowy wyraźnie wygrywa z losowym, a Adrian nie widzi w podglądzie błędów w zasadach.
+**Gotowe, gdy:**
+- bot regułowy wygrywa z losowym 1 na 1: dolna granica powyżej 60% z co najmniej 5000 partii;
+- podgląd działa, a zapis co najmniej 20 partii został sprawdzony ruch po ruchu z zasadami.
+
+Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale trafia do `docs/raport.md` jako rzecz do sprawdzenia.
 
 ### Etap 4: środowisko dla PPO
 
 - Zaprojektowanie i zakodowanie stanu, akcji, maski i nagrody.
 - Od razu z zarezerwowanymi miejscami (patrz "Ustalenia techniczne").
 
-**Gotowe, gdy** krótki próbny trening działa i znamy jego szybkość na laptopie Adriana.
+**Gotowe, gdy:**
+- test potwierdza, że maska to dokładnie lista legalnych ruchów z silnika;
+- test potwierdza, że obserwacja nie zdradza cudzych kart ani kolejności talii;
+- krótki próbny trening działa i znamy jego szybkość na laptopie Adriana.
 
 ### Etap 5: trening 1 na 1
 
 - Curriculum: coraz trudniejsi przeciwnicy, czyli bot losowy, potem regułowy, na końcu starsze wersje modelu (self-play).
-- Curriculum po kartach (najpierw prostsza talia, potem terapie) było pomysłem przy makao. Do decyzji, czy użyć go w Wirusie.
+- Curriculum po kartach (najpierw prostsza talia, potem terapie) było pomysłem przy makao. Decyduje Claude: spróbować dopiero wtedy, gdy trening na pełnej talii utknie.
 - Wykresy postępów.
 
-**Gotowe, gdy** model wyraźnie wygrywa z losowym. Cel dodatkowy: wygrywa z regułowym (niegwarantowane, przez losowość przewaga może być mała).
+**Gotowe, gdy** model wygrywa z losowym: dolna granica powyżej 60% z co najmniej 5000 partii. Cel dodatkowy: dolna granica powyżej 50% z regułowym (niegwarantowane, przez losowość przewaga może być mała).
+
+**Limit:** najwyżej 4 podejścia do treningu, razem do 8 godzin. Potem bierzemy najlepszy model, zapisujemy prawdziwy wynik i idziemy dalej.
 
 ### Etap 6: ocena i granie 1 na 1
 
 - Odsetek wygranych liczony z tysięcy partii.
 - Granie z modelem w terminalu.
 
+**Gotowe, gdy** w dzienniku są wyniki z co najmniej 5000 partii przeciw każdemu botowi, a pełna partia w terminalu daje się rozegrać od początku do końca, także przy błędnie wpisanych danych.
+
 ### Etap 7: więcej graczy
 
 - Po kolei 3, 4, 5 i 6 osób [A], na końcu trening z losową liczbą graczy 2-6 [P].
 - Ocena osobno dla każdej liczby graczy.
 
+**Gotowe, gdy** dla każdej liczby graczy 3-6 dolna granica jest powyżej 1/n przy stole z botami losowymi (co najmniej 5000 partii). Wynik przy stole z botami regułowymi też zapisujemy. Wynik 1 na 1 nie może wyraźnie spaść, inaczej zostają osobne modele.
+
+**Limit:** najwyżej 4 podejścia, razem do 10 godzin.
+
 ### Etap 8: doradca przy stole
 
 - Wpisywanie ruchów wszystkich graczy, najlepszy ruch, szansa wygranej i statystyki.
+- Doradca zna tylko to, co widzi Adrian: cudzych kart na ręce nie da się mu podać ani podejrzeć.
+- Musi dać się poprawić źle wpisany ruch.
+
+**Gotowe, gdy:**
+- zapisana wcześniej partia dla 2 i dla 6 graczy daje się w całości wprowadzić, a stan stołu w doradcy zgadza się z silnikiem po każdym ruchu;
+- przy każdym ruchu widać szansę wygranej z niepewnością i porównanie z innymi ruchami;
+- odpowiedź przychodzi w czasie znośnym przy stole, celujemy w 10 sekund.
 
 ## Pytania otwarte
 
-Nowe wątpliwości co do zasad dopisuj tutaj i pytaj Adriana, zanim powstanie kod.
+Nowe wątpliwości co do zasad dopisuj tutaj i pytaj Adriana, zanim powstanie kod. W trybie samodzielnym zapisz też, jaki wariant działa tymczasowo i gdzie go zmienić.
 
-- **Pusta talia i pusty stos naraz.** Możliwe tylko teoretycznie, przy 6 graczach, gdy prawie wszystkie karty leżą na stole. [W] Propozycja: gracz dobiera tyle, ile jest, i gra dalej. [P] Do ustalenia przed etapem 7, silnika 1 na 1 nie dotyczy.
+- **Pusta talia i pusty stos naraz.** Możliwe tylko teoretycznie, przy 6 graczach, gdy prawie wszystkie karty leżą na stole. [W] Propozycja: gracz dobiera tyle, ile jest, i gra dalej. [P] Działa tymczasowo, dopóki Adrian nie zdecyduje inaczej.

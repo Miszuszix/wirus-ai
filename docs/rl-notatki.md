@@ -1,6 +1,6 @@
 # Uczenie: notatki na etap 4 i dalej
 
-Nic tu nie jest decyzją. Kodowanie stanu, akcje i nagrodę ustalamy z Adrianem w etapie 4.
+Nic tu nie jest jeszcze decyzją. Kodowanie stanu, akcje i nagrodę wybiera Claude na początku etapu 4 i zapisuje w [decyzje.md](decyzje.md).
 
 ## Do zaprojektowania
 
@@ -19,6 +19,17 @@ Nic tu nie jest decyzją. Kodowanie stanu, akcje i nagrodę ustalamy z Adrianem 
 - Długie partie: potrzebny limit tur, oznaczony jako `truncated`, nie `terminated`.
 - Ocena na innych ziarnach niż trening, z losowym graczem zaczynającym.
 - Self-play tylko z ostatnią wersją potrafi kręcić się w kółko, stąd pula starszych wersji.
+
+## Gdy trening nie idzie
+
+Sprawdzaj po kolei, zmieniając jedną rzecz naraz:
+
+1. Błąd w środowisku: nagroda, maska, koniec partii w cudzej turze, czyja jest obserwacja.
+2. Czy model w ogóle potrafi wygrywać z losowym w krótkim teście.
+3. Parametry: długość treningu, learning rate, entropia, wielkość sieci.
+4. Curriculum po kartach (prostsza talia na start).
+
+Każde podejście zapisz w dzienniku: ustawienia, ziarno, liczba kroków, czas, wynik. Limity podejść są w CLAUDE.md.
 
 ## Ocena wyników
 
