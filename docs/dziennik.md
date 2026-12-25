@@ -5,9 +5,11 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 ## Teraz
 
 - Sesja samodzielna trwa od 2:33, termin 10:00. Budzik co godzinę i blokada usypiania włączone.
-- Etapy 2, 3 i 4 zrobione (etap 2 czeka na wynik przeglądu kodu). Trwa etap 5.
-- W tle: trening `etap5-a` (start 2:47, 40 minut), log w `runs/etap5-a/log.txt`. Wznowienie: `uv run python -m wirus.rl.train --name etap5-a --minutes 30 --resume`.
-- Równolegle: granie w terminalu (etap 6) i doradca (etap 8).
+- Etapy 2, 3, 4 ukończone. Etap 5 trwa. Granie w terminalu i doradca dla 2 graczy napisane i przetestowane, brakuje im dobrego modelu i pomiarów (etapy 6 i 8 jeszcze nie odhaczone).
+- W tle: podejście 1 `etap5-a` (start 2:47, 40 minut), log w `runs/etap5-a/log.txt`. Po 8 minutach 54,7% z regułowym.
+- Plan: podejście 2 `etap5-b` = to samo z `--sort-colors` (symetria kolorów) i partiami w 5 procesach, porównanie z `a` przy tej samej liczbie kroków. Lepszy wariant trenować dłużej, razem najwyżej 4 podejścia i 4 godziny.
+- Najlepszy model kopiować do `models/najlepszy.npz` (z niego korzystają gra i doradca).
+- Trwa przegląd kodu uczenia i doradcy przez subagenta.
 
 ## 2026-12-25
 
