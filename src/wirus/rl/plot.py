@@ -26,12 +26,14 @@ def plot_progress(csv_path, png_path):
     axis.axhline(50, color="gray", linewidth=1, linestyle="--", label="równa gra (50%)")
 
     # Pionowa kreska tam, gdzie zmieniła się faza curriculum
+    height = 2
     for before, now, step in zip(rows, rows[1:], steps[1:]):
         if before["phase"] != now["phase"]:
             axis.axvline(step, color="lightgray", linewidth=1)
-            axis.text(step, 2, " " + now["phase"], color="gray")
+            axis.text(step, height, " faza: " + now["phase"], color="gray")
+            height += 5  # następny podpis wyżej, żeby na siebie nie nachodziły
 
-    axis.set_ylim(0, 100)
+    axis.set_ylim(0, 104)
     axis.set_xlabel("kroki treningu (miliony)")
     axis.set_ylabel("wygrane partie (%)")
     axis.set_title("Postępy uczenia, gra 1 na 1")
