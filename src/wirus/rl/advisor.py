@@ -6,6 +6,10 @@ siecią. Szansa wygranej to po prostu odsetek wygranych symulacji.
 
 Każde rozdanie sprawdzamy ze wszystkimi ruchami naraz. Porównanie jest wtedy
 uczciwsze, bo żaden ruch nie dostaje lepszych kart niż inne.
+
+Wynik symulacji ma błąd, a ruchy często różnią się o 1-2 pkt proc. Ruch
+z najwyższym wynikiem bywa więc tylko szczęśliwcem. Dlatego wśród ruchów,
+których symulacje nie potrafią rozróżnić, polecamy ten, który woli sieć.
 """
 
 import multiprocessing
@@ -33,6 +37,7 @@ class MoveStats:
     wins: int = 0
     my_healthy: int = 0  # suma moich zdrowych organów po kilku kolejkach
     best_other_healthy: int = 0  # to samo dla najlepszego przeciwnika
+    network: float = 0.0  # jak chętnie zagrałaby ten ruch sama sieć (0-1)
     spoiled: int = 0  # ile razy do mojej następnej tury ubyło mi zdrowych organów
 
     def add(self, result):
@@ -60,6 +65,21 @@ def clearly_worse(stat, best):
         share = (s.wins + 1) / (s.games + 2)
         error += share * (1 - share) / (s.games + 2)
     return best.win_share - stat.win_share > 1.96 * error**0.5
+
+
+def rank(stats, alive):
+    """Kolejność na liście: ruch polecany, potem reszta według wygranych.
+
+    Ruchy odrzucone w trakcie liczenia mają mniej partii, więc idą na koniec.
+    """
+    top = max(alive, key=lambda s: s.win_share)
+    similar = [s for s in alive if not clearly_worse(s, top)]
+    recommended = max(similar, key=lambda s: (s.network, s.win_share))
+    dropped = [s for s in stats if s not in alive]
+    others = [s for s in alive if s is not recommended]
+    others.sort(key=lambda s: s.win_share, reverse=True)
+    dropped.sort(key=lambda s: s.win_share, reverse=True)
+    return [recommended, *others, *dropped]
 
 
 def simulate(view, move, bot, seed):
@@ -133,11 +153,15 @@ class Advisor:
     def __exit__(self, *_):
         self.close()
 
-    def evaluate(self, view, seconds=5.0, max_deals=20_000, moves=None):
-        """Ocenia ruchy. Zwraca listę MoveStats, od najlepszego."""
+    def evaluate(self, view, seconds=5.0, max_deals=20_000, moves=None, max_games=None):
+        """Ocenia ruchy. Zwraca listę MoveStats, na początku ruch polecany."""
         deadline = time.time() + seconds
         moves = view.legal_moves() if moves is None else moves
         stats = [MoveStats(move) for move in moves]
+        if isinstance(self.bot, ModelBot) and len(moves) > 1:
+            likes = self.bot.move_probabilities(view, moves)
+            for stat in stats:
+                stat.network = likes[stat.move]
         alive = list(stats)
         deals = 0
         per_job = 5  # rozdań w jednym zadaniu, dalej dopasowane do szybkości
@@ -151,13 +175,15 @@ class Advisor:
             work_left = deadline - now
             if work_left <= 0 or len(alive) == 1:
                 break
+            if max_games is not None:
+                left = max_games - sum(s.games for s in stats)
+                if left < len(alive) * self.processes:
+                    break
             speed = per_job / max(0.001, now - started)
             per_job = max(2, min(200, int(speed * min(0.4, work_left))))
-        # Odrzucone wcześniej ruchy mają mniej partii, więc na początku listy
-        # stoją tylko te, które dotrwały do końca.
-        rest = [s for s in stats if s not in alive]
-        by_share = lambda s: s.win_share  # noqa: E731
-        return sorted(alive, key=by_share, reverse=True) + sorted(rest, key=by_share, reverse=True)
+            if max_games is not None:
+                per_job = max(1, min(per_job, left // (len(alive) * self.processes)))
+        return rank(stats, alive)
 
     def _run_round(self, view, alive, per_job):
         moves = [s.move for s in alive]

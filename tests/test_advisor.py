@@ -6,7 +6,7 @@ from helpers import B, G, R, Y, body, make_game, organ_card, vac, vir
 
 from wirus.bots.simple import RuleBot
 from wirus.engine.moves import DISCARD, PLAY_ORGAN, PLAY_VIRUS, Move
-from wirus.rl.advisor import Advisor, MoveStats, clearly_worse, simulate
+from wirus.rl.advisor import Advisor, MoveStats, clearly_worse, rank, simulate
 
 
 def make_advisor():
@@ -63,3 +63,16 @@ def test_clearly_worse():
     assert clearly_worse(MoveStats(None, games=1000, wins=500), best)
     assert not clearly_worse(MoveStats(None, games=1000, wins=590), best)
     assert not clearly_worse(MoveStats(None, games=3, wins=1), best)
+
+
+def test_recommendation_trusts_network_unless_simulations_are_clear():
+    lucky = MoveStats("szczęśliwiec", games=400, wins=210, network=0.05)
+    liked = MoveStats("ulubiony", games=400, wins=200, network=0.80)
+    bad = MoveStats("odrzucony", games=60, wins=10, network=0.15)
+    # Różnica 2,5 pkt proc. przy 400 partiach to szum: wygrywa zdanie sieci.
+    assert [s.move for s in rank([bad, lucky, liked], [lucky, liked])] == [
+        "ulubiony", "szczęśliwiec", "odrzucony",
+    ]  # fmt: skip
+    # Wyraźna przewaga w symulacjach przebija sieć.
+    clear = MoveStats("lepszy", games=400, wins=260, network=0.01)
+    assert rank([clear, liked], [clear, liked])[0].move == "lepszy"

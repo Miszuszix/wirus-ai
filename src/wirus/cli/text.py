@@ -79,13 +79,14 @@ def public_move_text(move, names):
 def stats_table(stats, names, limit=None):
     """Tabela ruchów z szansą wygranej i statystykami z symulacji."""
     lines = [
-        "  nr  wygrana (niepewność)  moje/jego zdrowe  zepsute  ruch",
+        "  nr  wygrana (niepewność)  sieć  moje/jego zdrowe  zepsute  ruch",
     ]
     for number, stat in enumerate(stats[:limit], start=1):
         low, high = stat.interval
         games = max(1, stat.games)
         lines.append(
             f"  {number:>2}  {stat.win_share:>5.0%} ({low:.0%}-{high:.0%})".ljust(28)
+            + f"{stat.network:>4.0%}  "
             + f"{stat.my_healthy / games:.1f} / {stat.best_other_healthy / games:.1f}".ljust(18)
             + f"{stat.spoiled / games:>5.0%}    {move_text(stat.move, names)}"
         )
@@ -94,6 +95,7 @@ def stats_table(stats, names, limit=None):
 
 STATS_LEGEND = (
     "  wygrana: odsetek wygranych symulacji (w nawiasie 95% przedział)\n"
+    "  sieć: jak chętnie zagrałaby ten ruch sama sieć, bez symulacji\n"
     "  moje/jego zdrowe: średnio zdrowych organów po 3 kolejkach, moich i najlepszego przeciwnika\n"
     "  zepsute: jak często do mojej następnej tury ubywa mi zdrowych organów"
 )
@@ -112,8 +114,9 @@ def explain_best(stats, names, clearly_worse):
     lines = []
     if similar:
         lines.append(
-            "  Różnica mieści się w błędzie symulacji, równie dobre mogą być ruchy nr: "
+            "  Symulacje nie rozróżniają nr 1 od ruchów nr: "
             + ", ".join(similar[:5])
+            + ". Spośród nich nr 1 najchętniej gra sieć."
         )
     other = stats[1]
     healthy = best.my_healthy / best.games - other.my_healthy / other.games

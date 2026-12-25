@@ -82,6 +82,26 @@ class ModelBot:
         self.rng = rng
         self.sample = sample
 
+    def move_probabilities(self, view, moves):
+        """Jak chętnie sieć zagrałaby każdy z ruchów. Zwraca słownik ruch -> szansa."""
+        result = {}
+
+        def follow(actions, probability):
+            decision = Decision(view, moves, self.net.sort_colors)
+            for action in actions:
+                decision.choose(action)
+            if decision.move is not None:
+                result[decision.move] = probability
+                return
+            options = decision.options()
+            scores = self.net.logits(encode(decision))[options]
+            weights = np.exp(scores - scores.max())
+            for action, share in zip(options, weights / weights.sum()):
+                follow([*actions, action], probability * float(share))
+
+        follow([], 1.0)
+        return result
+
     def choose(self, view, moves):
         decision = Decision(view, moves, self.net.sort_colors)
         while decision.move is None:
