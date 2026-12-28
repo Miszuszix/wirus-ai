@@ -50,11 +50,11 @@ FIELDS = [
 # rules_3 do rules_6: stół na tyle osób, gdzie reszta to boty regułowe
 
 
-def opponents_for(state, rivals=()):
+def opponents_for(state, rivals=(), hunter=False):
     """Pula przeciwników w danej fazie: pary (bot, waga)."""
     phase, snapshots = state["phase"], state["snapshots"]
     if state["league"]:
-        return league_opponents(phase, snapshots, rival_snapshots(rivals))
+        return league_opponents(phase, snapshots, rival_snapshots(rivals), hunter)
     if phase == 0:
         return [("random", 1.0)]
     if phase == 1:
@@ -92,6 +92,7 @@ def parse_args():
     parser.add_argument("--start-from", help="nazwa podejścia, z którego wziąć sieć i pulę")
     parser.add_argument("--league", action="store_true", help="bez bota regułowego w treningu")
     parser.add_argument("--rivals", nargs="*", default=[], help="podejścia, z którymi też gra")
+    parser.add_argument("--hunter", action="store_true", help="gra tylko z rywalami, nie ze sobą")
     parser.add_argument("--reference", help="model .npz do porównań w ocenie")
     parser.add_argument("--envs", type=int, default=64)
     parser.add_argument("--processes", type=int, default=5, help="procesy rozgrywające partie")
@@ -119,6 +120,8 @@ def parse_args():
         parser.error("--league działa na razie tylko 1 na 1")
     if args.rivals and not args.league:
         parser.error("--rivals wymaga --league")
+    if args.hunter and not args.rivals:
+        parser.error("--hunter wymaga --rivals")
     return args
 
 
@@ -173,7 +176,7 @@ def main():
     tables = [(2, 1.0)]
     if state["big_tables"]:
         table_name, tables = tables_for(state["minutes"], args.stage_minutes)
-    opponents = opponents_for(state, args.rivals)
+    opponents = opponents_for(state, args.rivals, args.hunter)
     # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
     first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
     sort_colors = state["sort_colors"]
@@ -277,7 +280,7 @@ def main():
             if row[column] >= threshold:
                 # W lidze nie ma fazy z botem regułowym.
                 state["phase"] = 2 if state["league"] else state["phase"] + 1
-        env.set_opponents(opponents_for(state, args.rivals))
+        env.set_opponents(opponents_for(state, args.rivals, args.hunter))
         if state["big_tables"]:
             table_name, tables = tables_for(state["minutes"], args.stage_minutes)
             env.set_tables(tables)

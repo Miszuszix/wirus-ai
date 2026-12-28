@@ -39,3 +39,10 @@ def test_rival_snapshots(tmp_path):
     (tmp_path / "x").mkdir()
     (tmp_path / "x" / "state.json").write_text(json.dumps({"snapshots": names(2)}))
     assert rival_snapshots(["x"], tmp_path) == [names(2)]
+
+
+def test_hunter_plays_only_newest_rivals():
+    rivals = [names(3, "a"), names(5, "b")]
+    pool = league_opponents(2, names(9), rivals, hunter=True)
+    assert pool == [("sample:a2.npz", 0.5), ("sample:b4.npz", 0.5)]
+    assert league_opponents(0, names(1), rivals, hunter=True) == [("random", 1.0)]

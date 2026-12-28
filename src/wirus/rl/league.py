@@ -34,13 +34,17 @@ def rival_snapshots(names, models_dir="models"):
     return result
 
 
-def league_opponents(phase, snapshots, rivals=()):
+def league_opponents(phase, snapshots, rivals=(), hunter=False):
     """Pula przeciwników: pary (bot, waga). Faza 0 to bot losowy.
 
     snapshots: własne wersje od najstarszej, rivals: takie same listy innych sieci.
+    hunter: łowca, czyli sieć, która gra wyłącznie z najnowszymi wersjami rywali.
+    Uczy się ich ogrywać, więc sam znajduje ich słabe strony.
     """
     if phase == 0:
         return [("random", 1.0)]
+    if hunter:
+        return [(f"sample:{rival[-1]}", 1.0 / len(rivals)) for rival in rivals]
     # Bez rywali połowa partii jest z najnowszą wersją, połowa ze starszymi.
     # Z rywalami 40% partii jest z innymi sieciami, po równo z każdą.
     newest, older, others = (0.35, 0.25, 0.40) if rivals else (0.5, 0.5, 0.0)
