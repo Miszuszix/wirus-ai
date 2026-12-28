@@ -4,10 +4,15 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- **Etapy 0-8 ukończone.** Następny to etap 9 (mocniejszy model 1 na 1 bez podpowiedzi), czeka na sygnał Adriana. Etapy 9-12 są w CLAUDE.md.
+- **Etap 9 w toku od 2026-12-28** (sygnał Adriana). Plan treningu: D7. Rundy 1 i 2 prowadzi `scripts/league.py etap9` (to samo polecenie wznawia), postęp jest w `runs/etap9-liga/log.txt` i `runs/etap9-*/progress.csv`. Potem: `scripts/tournament.py` na ostatnich zapisach, runda 3 dla najlepszej, ocena po 10 000 partii.
 - Zrobione 2026-12-28: analiza pierwszej partii z człowiekiem i poprawka reguły wyboru w doradcy (D5).
 - Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
 - Drugie podejście do treningu 3-6 osób to teraz etap 12. Co poprawić: patrz "Kogo atakuje model" niżej.
+
+## Etap 9
+
+- Próba `proba9-a` (4 min od zera, 0,87 mln kroków, bez bota regułowego w treningu): 59,2% z regułowym, 38,3% z `najlepszy.npz` (1000 partii na wynik). Tempo ok. 3300 kroków/s.
+- `scripts/measure_holding.py` odtwarza pomiar z partii 1: `najlepszy.npz` z regułowym trzymającym Błąd 68,1% (66,9-69,3, 6000 partii), wcześniej 68,3%.
 
 ## Partie z ludźmi
 

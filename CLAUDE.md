@@ -5,9 +5,9 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-28.
 
-**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Następny: etap 9, mocniejszy model 1 na 1, jeszcze niezaczęty.**
+**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). W toku: etap 9, mocniejszy model 1 na 1.**
 
-**Tryb: etapy 9-12 spisane 2026-12-28. Trening i nowe prace zacznij dopiero po sygnale od Adriana.**
+**Tryb: sygnał startu etapu 9 od Adriana 2026-12-28.**
 
 ## Jak czytać ten plik
 

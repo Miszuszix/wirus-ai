@@ -34,12 +34,13 @@ Strzałka znaczy "może importować", także z pominięciem środkowych. Nigdy w
 | `rl/parallel.py` | środowiska w kilku procesach |
 | `rl/env.py` | środowisko gymnasium z przeciwnikami w środku |
 | `rl/train.py`, `rl/plot.py` | trening z curriculum, wykres postępów |
+| `rl/league.py` | pula przeciwników w lidze: tylko bot losowy i sieci |
 | `rl/model_bot.py` | sieć w numpy: bot i ocena sytuacji, eksport z sb3 |
 | `cli/common.py` | pytania do użytkownika, wybór modelu według liczby graczy |
 | `cli/text.py` | opis stołu i ruchów po polsku |
 | `cli/play.py`, `cli/advise.py` | gra z botem, doradca przy stole |
 | `cli/watch.py`, `cli/match.py` | podgląd partii, mecz na wiele partii |
-| `scripts/` | długie sprawdziany: silnik na losowych partiach, niezależna kontrola zapisu, ile dają symulacje, ocena przy stołach 2-6, cała partia przez doradcę; `train.sh` uruchamia długi trening |
+| `scripts/` | długie sprawdziany: silnik na losowych partiach, niezależna kontrola zapisu, ile dają symulacje, ocena przy stołach 2-6, cała partia przez doradcę; turniej sieci, gra przeciw trzymanemu Błędowi; `train.sh` uruchamia długi trening, `league.py` całą ligę |
 
 ## Ustalenia, których pilnować
 

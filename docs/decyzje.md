@@ -12,6 +12,18 @@ Szablon:
 - Jak zmienić: <plik lub ustawienie>, <czy trzeba uczyć model od nowa>
 ```
 
+## D7. Liga trzech sieci zamiast jednej (2026-12-28, etap 9)
+
+- Decyzja:
+  - Runda 1: trzy sieci od zera (ziarna 1, 2, 3), po 45 minut: bot losowy, potem od razu self-play.
+  - Runda 2: 40% partii z dwiema pozostałymi sieciami, reszta z własnymi wersjami. Trenują na zmianę po 15 minut, 3 kolejki.
+  - Runda 3: najlepsza z turnieju dostaje długi trening końcowy z malejącą szybkością uczenia i entropią.
+  - Całość liczę jako jedno podejście z limitu 4, a czas wszystkich rund razem wchodzi do limitu 10 godzin.
+- Dlaczego: jedna sieć grająca ze sobą utrwala jeden styl. Rywale z innych ziaren mogą go ukarać, a nikt nie musi podpowiadać, za co.
+- Bot regułowy i `najlepszy.npz` nie są przeciwnikami w treningu, tylko w ocenie. Pilnuje tego test w `tests/test_league.py`.
+- Odrzucone możliwości: start z `etap5-*` (uczyły się na bocie regułowym), sieć szukająca wyłącznie słabości innych (można dołożyć, jeśli liga nie wystarczy).
+- Jak zmienić: `src/wirus/rl/league.py` i `scripts/league.py`, trzeba uczyć od nowa.
+
 ## D6. Dwa modele: osobny dla 2 graczy, osobny dla 3-6 (2026-12-25, etap 7)
 
 - Decyzja: `models/najlepszy.npz` gra 1 na 1, `models/najlepszy-3-6.npz` przy większych stołach. Programy wybierają same.

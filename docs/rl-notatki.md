@@ -15,7 +15,7 @@ Priorytet to siła gry 1 na 1. Akcje i stan mają zostawić miejsce na 6 graczy,
 
 ## Etap 9: pomysły na trening bez podpowiedzi
 
-Jeszcze nic nie jest zakodowane. Ograniczenia są w CLAUDE.md, "Cel dalszego rozwoju".
+Pierwsza wersja jest zakodowana: `src/wirus/rl/league.py`, plan w D7. Ograniczenia są w CLAUDE.md, "Cel dalszego rozwoju".
 
 - `opponents_for` w `train.py` daje dziś botowi regułowemu 30% partii w self-play i całą fazę 2. W nowym treningu trzeba go stamtąd usunąć i przechodzić z fazy losowej prosto do self-play.
 - Start od zera, nie z `etap5-*`: te modele uczyły się na bocie regułowym.
