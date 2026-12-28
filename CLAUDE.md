@@ -3,11 +3,11 @@
 AI uczące się grać w grę karcianą **Wirus!** (Muduko / Tranjis Games) metodą PPO z curriculum learningiem.
 Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ruch i pokazuje statystyki.
 
-Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-25.
+Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-28.
 
-**Aktualny etap: wszystkie etapy ukończone, gra i doradca działają dla 2-6 graczy (2026-12-25). Podsumowanie: `docs/raport.md`.**
+**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Następny: etap 9, mocniejszy model 1 na 1, jeszcze niezaczęty.**
 
-**Tryb: druga sesja (etap 7) zakończona 2026-12-25. Nowe prace zacznij dopiero po sygnale od Adriana.**
+**Tryb: etapy 9-12 spisane 2026-12-28. Trening i nowe prace zacznij dopiero po sygnale od Adriana.**
 
 ## Jak czytać ten plik
 
@@ -29,7 +29,7 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 - **Nazwy w kodzie po angielsku, komentarze po polsku.** [A]
 - Rozmowa po polsku, luźno i bezpośrednio. Wyraźnie oddzielaj to, co sprawdzone, od domysłów. [A]
 - Pracujemy etapami, po kolei. Po sygnale startu Claude przechodzi do następnego etapu sam, gdy spełni warunek "Gotowe, gdy". [A]
-- Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Uwagi o strategii"). [A]
+- Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Cel dalszego rozwoju" i "Uwagi o strategii"). [A]
 - Gdy zapadnie nowa decyzja, zaktualizuj ten plik, w tym linię "Aktualny etap". [P]
 - **Po każdej małej zmianie w kodzie Claude sam robi commit, bez pytania i bez pusha**, żeby dało się wrócić do poprzedniej wersji. Push na `main` wolno mu zrobić na koniec każdego etapu. [A]
 - Notatki robocze Claude'a są w `docs/`, zacznij od `docs/README.md`. Claude prowadzi je sam i dba o ich aktualność. [A]
@@ -79,6 +79,16 @@ Miejsca w sieci na 5 przeciwników rezerwujemy mimo to od początku (patrz "Usta
 - etapy 2-8 są oznaczone ✅ albo ⚠️ z opisem,
 - wszystkie testy przechodzą, a `README.md` tłumaczy, jak wszystko uruchomić,
 - `docs/raport.md` podsumowuje dla Adriana: co działa, jakie są wyniki, czego nie udało się zrobić, jakie decyzje zapadły bez niego i co powinien sprawdzić sam.
+
+## Cel dalszego rozwoju (2026-12-28)
+
+- Adriana najbardziej ciekawi, **jakie strategie bot odkryje sam**, znając tylko zasady i grając. [A]
+- Model ma być przy tym **naprawdę mocny**: narzędzie, które wygrywa ze zwykłymi ludźmi. 100% wygranych nie oczekujemy, bo gra jest losowa. [A]
+- **Żadnych podpowiedzi strategii**, także o Błędzie lekarskim. Nie poprawiamy sieci ręcznie, nawet gdy konkretny nawyk przegrywa z człowiekiem. [A] W praktyce [P]:
+  - nie wmawiamy sieci, że jakiejś karty już nie ma, i nie dajemy nagród za konkretne zagrania;
+  - nie ustawiamy przeciwników tak, żeby uczyli gry przeciw wybranej karcie (np. bot, który zawsze trzyma Błąd);
+  - bot regułowy ma ręcznie pisane reguły, więc w nowym treningu służy tylko do oceny, a nie jako przeciwnik.
+- Wolno poprawiać program wokół sieci (doradca, symulacje, interfejs), jeśli nie narzuca to stylu gry. [A dla reguły wyboru w doradcy, P dla reszty]
 
 ## Kontekst
 
@@ -223,7 +233,7 @@ Wszystko poniżej: [A]
 4. **Doradca przy stole:** Adrian podaje liczbę graczy (2-6), swoje karty i ruchy wszystkich przy stole, a dostaje najlepszy ruch ze swoich 3 kart.
 5. Przy każdym ruchu szansa wygranej i statystyki wyjaśniające, dlaczego jest najlepszy.
 
-Graficznego interfejsu nie wybrał. [A]
+Na początku graficznego interfejsu nie wybrał. Od 2026-12-28 chce prostego GUI, ale dopiero po skończeniu modelu (etap 11). [A]
 
 ### Ograniczenia, o których trzeba pamiętać [W]
 
@@ -280,7 +290,7 @@ Ten zestaw (Python 3.13.18, wersje z tabeli, torch z PyPI) zainstalował się w 
 
 ## Etapy projektu
 
-Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Dokładny podział etapów 2-8 oraz progi i limity w "Gotowe, gdy" to propozycja. [P]
+Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Etapy 9-12 dopisane 2026-12-28: GUI po skończeniu modelu to decyzja Adriana [A], kolejność i podział to propozycja. Dokładny podział etapów 2-8 oraz progi i limity w "Gotowe, gdy" to propozycja. [P]
 
 "Dolna granica" oznacza dolny koniec 95% przedziału ufności odsetka wygranych. Miejsca startowe zawsze losowe, ziarna inne niż w treningu.
 
@@ -436,6 +446,55 @@ Adrian obejrzy podgląd, gdy będzie miał czas. To nie wstrzymuje pracy, ale tr
 - zapisana wcześniej partia dla 2 graczy (a po etapie 7 także dla 6) daje się w całości wprowadzić, a stan stołu w doradcy zgadza się z silnikiem po każdym ruchu;
 - przy każdym ruchu widać szansę wygranej z niepewnością i porównanie z innymi ruchami;
 - odpowiedź przychodzi w czasie znośnym przy stole, celujemy w 10 sekund.
+
+### Etap 9: mocniejszy model 1 na 1, bez podpowiedzi
+
+Powód: w partii z człowiekiem (2026-12-28) model przegrał, nie kładąc ani jednego organu. Czekał na zamianę ciał, a przeciwnik trzymał Błąd lekarski na ręce. Pomiary są w dzienniku. Kierunek ustalił Adrian (mocny model, zero podpowiedzi), szczegóły poniżej to propozycja. [P]
+
+- Kilka modeli uczonych **od zera z różnych ziaren**, które potem grają też ze sobą. Dziś model gra głównie ze sobą i łatwo utrwala jeden styl.
+- W treningu przeciwnikami są tylko bot losowy (na start) i inne sieci. Bot regułowy zostaje do oceny.
+- Nagroda bez zmian: tylko wygrana i przegrana.
+- Najpierw krótka próba, z której wyliczymy czas całości.
+
+**Gotowe, gdy**, po 10 000 partii na wynik:
+- nowy model wygrywa z obecnym `najlepszy.npz`: dolna granica powyżej 50%;
+- z botem regułowym nie jest wyraźnie gorszy niż obecny (71,1%);
+- wynik z przeciwnikiem trzymającym Błąd lekarski jest zmierzony i zapisany. To tylko sprawdzian, nie część treningu.
+
+**Limit:** najwyżej 4 podejścia, razem do 10 godzin. Jeśli nowy model nie będzie lepszy, zostaje obecny.
+
+### Etap 10: jakie strategie odkrył bot
+
+Dla Adriana to najciekawsza część. [A] Zakres: [P]
+
+- Statystyki stylu każdego modelu: co zagrywa, co trzyma i jak długo, co odrzuca, czym kończy partie.
+- Porównanie modeli z różnych ziaren: czy wymyśliły to samo.
+- Porównanie z "Uwagami o strategii" i z radami z instrukcji.
+- Przykładowe partie do obejrzenia w podglądzie.
+
+**Gotowe, gdy** w `docs/` jest opis odkrytych strategii prostym językiem, a każda ma liczby z co najmniej 5000 partii i przykład.
+
+### Etap 11: proste GUI do doradcy
+
+Po skończeniu modelu. [A] Powód: wpisywanie skrótów i ruchów co turę jest męczące już 1 na 1, a przy 6 osobach byłoby jeszcze gorzej. [A] Zakres: [P]
+
+- Karty i cele wybiera się kliknięciem, bez skrótów. Odrzucenie kart przez przeciwnika to jedno kliknięcie w liczbę.
+- Od razu dla 2-6 graczy, z cofaniem i poprawianiem starszych wpisów.
+- Korzysta z tego samego `TableTracker` i `Advisor` co terminal, bez drugiej wersji zasad.
+- Każda partia zapisuje się do osobnego pliku, żeby dało się policzyć wyniki z ludźmi i analizować przegrane.
+- Bez nowych zależności: `tkinter` działa w obecnym środowisku [S]. Okno na laptopie czy strona otwierana też z telefonu: zapytać Adriana na początku etapu.
+
+**Gotowe, gdy** całą zapisaną partię 6-osobową da się wprowadzić samymi kliknięciami, stan zgadza się z silnikiem po każdym ruchu, a zwykły ruch przeciwnika to najwyżej 3 kliknięcia.
+
+### Etap 12: mocniejszy model dla 3-6 graczy
+
+Ta sama metoda co w etapie 9. [P] Obecny model atakuje prawie tylko następnego gracza (dziennik, etap 7).
+
+**Gotowe, gdy** dla każdej liczby graczy 3-6 nowy model jest lepszy od `najlepszy-3-6.npz`: przy stole, gdzie reszta to obecny model, dolna granica powyżej 1/n z co najmniej 10 000 partii.
+
+### Przez cały czas: partie z ludźmi
+
+Jedyny sprawdzian prawdziwego celu, bo boty nie grają jak ludzie. [W] Adrian zapisuje partie, Claude je analizuje i prowadzi wynik w dzienniku. [P] Kilka partii niczego nie dowodzi: przy 30 niepewność to nadal ok. ±18 pkt proc. [W]
 
 ## Pytania otwarte
 

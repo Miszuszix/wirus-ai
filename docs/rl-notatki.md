@@ -13,6 +13,17 @@ Priorytet to siła gry 1 na 1. Akcje i stan mają zostawić miejsce na 6 graczy,
 - **Liczenie kart.** Czy sieć dostaje liczniki widzianych kart i jak je zerować po tasowaniu.
 - **Nagroda.** Najprościej: wygrana i przegrana. Bez podpowiadania strategii (żadnych punktów za organy czy uodpornienie), chyba że Adrian zdecyduje inaczej.
 
+## Etap 9: pomysły na trening bez podpowiedzi
+
+Jeszcze nic nie jest zakodowane. Ograniczenia są w CLAUDE.md, "Cel dalszego rozwoju".
+
+- `opponents_for` w `train.py` daje dziś botowi regułowemu 30% partii w self-play i całą fazę 2. W nowym treningu trzeba go stamtąd usunąć i przechodzić z fazy losowej prosto do self-play.
+- Start od zera, nie z `etap5-*`: te modele uczyły się na bocie regułowym.
+- Kilka ziaren po kolei (jeden trening naraz), potem wspólna pula: każdy model gra też z modelami z innych ziaren.
+- Wybór najlepszego zapisu (`score` w `train.py`) korzysta z meczów z regułowym. To ocena, nie nauka, ale lepiej wybierać po meczach z innymi sieciami.
+- Do rozważenia: wyższa entropia na dłużej, żeby nie utrwalić od razu jednego stylu.
+- Sprawdzian odporności: przeciwnik, który trzyma Błąd lekarski. Tylko do pomiaru, nigdy do puli.
+
 ## Pułapki
 
 - Maska musi pochodzić z listy legalnych ruchów silnika. Test: zbiór akcji z maski = zbiór ruchów z silnika.

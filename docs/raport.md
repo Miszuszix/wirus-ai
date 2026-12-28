@@ -1,6 +1,6 @@
-# Raport, stan na 2026-12-25 wieczorem
+# Raport, stan na 2026-12-28
 
-Wszystkie etapy są ukończone. Silnik, boty, modele, granie w terminalu i doradca działają dla 2-6 graczy.
+Wszystkie etapy są ukończone. Silnik, boty, modele, granie w terminalu i doradca działają dla 2-6 graczy. Plan dalszego rozwoju (etapy 9-12) jest w [CLAUDE.md](../CLAUDE.md).
 
 ## Co możesz uruchomić
 
@@ -39,7 +39,7 @@ Jeden model przeciw reszcie stołu, po 10 000 partii. Błąd to najwyżej ok. 1 
 | bot regułowy | 71,1% | 70,2-72,0% | 10 000 |
 | poprzedni najlepszy model (`b`) | 55,3% | 54,0-56,7% | 5000 |
 
-Bot regułowy sam wygrywa z losowym w 99,5% partii, więc nie jest łatwym przeciwnikiem. **Z człowiekiem model jeszcze nie grał**, więc nie wiadomo, jak wypadnie z Tobą.
+Bot regułowy sam wygrywa z losowym w 99,5% partii, więc nie jest łatwym przeciwnikiem. Z człowiekiem doradca rozegrał na razie jedną partię i ją przegrał. To za mało, żeby ocenić jego siłę, ale pokazało słaby punkt: czeka na zamianę ciał i nie ma planu B, gdy przeciwnik trzyma Błąd lekarski. Szczegóły są w [dzienniku](dziennik.md).
 
 Trening 1 na 1 trwał razem ok. 3 godziny 50 minut w trzech podejściach (39 mln kroków). W ostatnich 2 godzinach postęp był już mały.
 
@@ -68,7 +68,7 @@ To opis jego stylu, nie dowód, że tak gra się najlepiej z ludźmi.
 - Silnik: 10 000 losowych partii bez błędu po ostatniej zmianie, osobny przegląd porównał ruchy z drugą, niezależną wersją zasad na 150 000 sytuacji, a zapis 480 partii sprawdził osobny skrypt.
 - Doradca: całe zapisane partie wpisane przez terminal, z pomyłkami i cofaniem, zgadzały się z silnikiem przed każdym ruchem.
 - Większe stoły: po 3000 losowych partii dla 3, 4, 5 i 6 graczy z kontrolą zasad oraz cała partia 6-osobowa wpisana do doradcy (128 tur, 9 cofnięć), zgodna z silnikiem. Najdłuższa zmierzona odpowiedź to 9,1 s.
-- Testy: 181, wszystkie przechodzą.
+- Testy: 183, wszystkie przechodzą.
 - Przeglądy kodu 1 na 1 znalazły 9 prawdziwych błędów. Wszystkie są naprawione, większość ma też swoje testy.
 
 ## Decyzje, które zapadły bez Ciebie
@@ -78,12 +78,12 @@ Pełny opis i sposób zmiany jest w [decyzje.md](decyzje.md):
 - **D2:** co liczy się jako terapia bez efektu, np. zamiana dwóch identycznych organów.
 - **D3:** nagroda tylko za wygraną i przegraną, bez punktów za organy.
 - **D4:** kolejność przeciwników i ustawienia treningu.
-- **D5:** gdy symulacje nie widzą różnicy między ruchami, doradca słucha sieci.
+- **D5:** gdy symulacje nie widzą różnicy między ruchami, doradca słucha sieci, o ile ta któryś z nich naprawdę poleca (poprawione 2026-12-28).
 - **D6:** osobny model dla 2 graczy i osobny dla 3-6.
 
 ## Czego nie ma
 
-- Sprawdzenia z ludźmi. Wszystkie wyniki pochodzą z gry z botami.
+- Porządnego sprawdzenia z ludźmi. Poza jedną partią wszystkie wyniki pochodzą z gry z botami.
 - Kopii pozostałych modeli poza laptopem. W repo są tylko dwa używane: `najlepszy.npz` i `najlepszy-3-6.npz`.
 - Osobnego, świeżego przeglądu kodu z etapu 7. Przejrzałem zmiany sam.
 

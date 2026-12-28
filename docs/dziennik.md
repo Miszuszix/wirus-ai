@@ -4,9 +4,37 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- **Etapy 7 i 8 ukończone** (2026-12-25). Cały plan z CLAUDE.md jest zrobiony.
+- **Etapy 0-8 ukończone.** Następny to etap 9 (mocniejszy model 1 na 1 bez podpowiedzi), czeka na sygnał Adriana. Etapy 9-12 są w CLAUDE.md.
+- Zrobione 2026-12-28: analiza pierwszej partii z człowiekiem i poprawka reguły wyboru w doradcy (D5).
 - Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
-- Możliwy następny krok, tylko na życzenie Adriana: drugie podejście do treningu 3-6 osób. Zostały 3 podejścia i ok. 7 godzin limitu. Co poprawić: patrz "Kogo atakuje model" niżej.
+- Drugie podejście do treningu 3-6 osób to teraz etap 12. Co poprawić: patrz "Kogo atakuje model" niżej.
+
+## Partie z ludźmi
+
+| Data | Graczy | Kto grał za radą doradcy | Wynik |
+|---|---|---|---|
+| 2026-12-28 (data analizy) | 2 | Adrian | przegrana, 0 organów przeciw 4 |
+
+**Partia 1** (zapis ma Adrian, `gra_z_czlowiekiem.txt`, poza gitem). Przeciwnik wiedział, że bot liczy na Błąd lekarski, i trzymał go na ręce do końca. W talii brakowało ok. 9 kart, ale nie doszło do tasowania, więc jeśli były przypadkowe, nie miało to znaczenia. W zapisie tury 7 i 8 Czarka to naprawdę odrzucenie po 2 karty, a nie 1 i 3.
+
+- W 9 z 13 tur dało się położyć organ, model nie położył żadnego, a 9 odrzucił.
+- Model gra pod zamianę ciał. Z botem regułowym zagrywa Błąd w 45% partii (3000 partii), w 66% przypadków z pustym ciałem. Wygrywa wtedy 91% partii, bez zagrania 56%.
+- Najdroższe tury: 12 (organ zielony 56,0%, zagrane odrzucenie 45,5%), 11 (58,9% i 54,6%) i 10 (56,5% i 53,3%). W turach 6 i 13 odrzucenie było lepsze. Po 4200 symulacji na ruch, błąd ok. ±1,5. Założenia: przeciwnik gra jak bot regułowy i trzyma Błąd, a my dalej gramy siecią, która uważa, że Błędu już nie ma.
+
+Wygrane obecnego modelu, gdy przeciwnik ma Błąd od początku i zagrałby go tylko dla natychmiastowej wygranej (6000 partii na wynik, błąd ok. ±1,2). "Bez Błędu" to ta sama sieć, której podano, że karta już zeszła:
+
+| Przeciwnik | Model | Model "bez Błędu" |
+|---|---|---|
+| regułowy, trzyma Błąd | 68,3% | 76,5% |
+| ten sam model, trzyma Błąd | 77,1% | 87,9% |
+| regułowy, zwykła gra | 70,5% | 68,4% |
+| ten sam model, zwykła gra | 49,2% | 48,8% |
+
+- To diagnoza, a nie poprawka do wdrożenia: Adrian nie chce podpowiadać strategii (CLAUDE.md, "Cel dalszego rozwoju").
+- Trzymanie Błędu nie jest ogólnie mocne: bot regułowy, który ma go od początku, wygrywa z modelem 42%, gdy normalnie go zagrywa, a 31%, gdy trzyma (5000 partii).
+- Symulacje losują rękę przeciwnika od nowa, więc nie widzą, że ktoś długo trzyma kartę.
+
+**Poprawka reguły wyboru w doradcy (D5).** W 61 losowych sytuacjach 1 na 1 (4000 symulacji każda) nowa i stara reguła ani razu nie wybrały inaczej, więc różnica zdarza się rzadko (poniżej ok. 6% decyzji), a jej zysk nie jest zmierzony. W partii 1 dotyczyła jednej tury z 13. Po powtórzeniu tej tury (12) ulubiony ruch sieci nie odpadł i doradca znów polecił odrzucenie. Poprawka usuwa więc przypadkowy wybór, ale nie zmienia stylu gry.
 
 ## Etap 7
 
