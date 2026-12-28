@@ -17,6 +17,9 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - "Trzyma Błąd i zagra go tylko dla natychmiastowej wygranej" znaczy w praktyce "nie zagra nigdy": zamiana ciał nie może dać wygranej od razu, bo przeciwnik z 4 zdrowymi organami już by wygrał. Liczby z partii 1 są poprawne, ale mierzą kartę zablokowaną na ręce.
 - `scripts/play_style.py` (na etap 10) pokazuje styl. Próba, 3000 partii ze sobą: po 5 swoich turach `najlepszy.npz` ma na stole 1,04 organu, bot regułowy 1,93. Organ kładzie w 34,5% tur, w których może (regułowy 89,7%). Błąd czeka u niego na ręce średnio 6,1 tury.
 
+- `etap9-solo-1` (45 min, 8,4 mln kroków): z `najlepszy.npz` **44,1%** (42,7-45,5, 5000 partii, nowe ziarna). Szybkie oceny pokazywały 47-50%: używają stale tych samych 1000 rozdań, więc cała krzywa może być przesunięta o ok. 3 pkt proc. Do wniosków tylko mecze na innych ziarnach. To poziom `etap5-b` (44,7% z `najlepszy.npz`), osiągnięty bez bota regułowego.
+- Styl `etap9-solo-1` ze sobą (1500 partii, wstępnie): 1,77 organu po 5 turach, organ kładzie w 50,6% możliwych tur, Błąd czeka 3,7 tury.
+
 ## Partie z ludźmi
 
 | Data | Graczy | Kto grał za radą doradcy | Wynik |
