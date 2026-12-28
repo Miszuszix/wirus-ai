@@ -5,6 +5,9 @@ Curriculum:
     2. bot regułowy (z domieszką losowego), aż model gra z nim jak równy,
     3. self-play: starsze wersje modelu plus bot regułowy.
 
+Liga (--league): bot losowy, a potem od razu self-play. Bot regułowy nie jest
+wtedy przeciwnikiem, służy tylko do oceny. --rivals dokłada do puli inne sieci.
+
 Większe stoły (--big-tables, start z modelu 1 na 1): po kolei 3, 4, 5 i 6
 osób z domieszką mniejszych stołów, na końcu losowo od 2 do 6 osób.
 
@@ -12,6 +15,7 @@ Użycie:
     uv run python -m wirus.rl.train --name etap5-a --minutes 60
     uv run python -m wirus.rl.train --name etap5-a --minutes 60 --resume
     uv run python -m wirus.rl.train --name etap5-c --start-from etap5-b ...
+    uv run python -m wirus.rl.train --name etap9-1 --league --seed 1 ...
     uv run python -m wirus.rl.train --name etap7-a --start-from etap5-c --big-tables ...
 
 Wyniki: models/<name>/ (checkpointy, latest.zip, best.npz)
@@ -29,6 +33,7 @@ import torch
 from sb3_contrib import MaskablePPO
 
 from wirus.bots.arena import play_match
+from wirus.rl.league import league_opponents, rival_snapshots
 from wirus.rl.model_bot import export_model
 from wirus.rl.parallel import ParallelWirusEnv
 from wirus.rl.plot import plot_progress
@@ -45,8 +50,11 @@ FIELDS = [
 # rules_3 do rules_6: stół na tyle osób, gdzie reszta to boty regułowe
 
 
-def opponents_for(phase, snapshots):
+def opponents_for(state, rivals=()):
     """Pula przeciwników w danej fazie: pary (bot, waga)."""
+    phase, snapshots = state["phase"], state["snapshots"]
+    if state["league"]:
+        return league_opponents(phase, snapshots, rival_snapshots(rivals))
     if phase == 0:
         return [("random", 1.0)]
     if phase == 1:
@@ -82,6 +90,9 @@ def parse_args():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", action="store_true", help="wznów z latest.zip")
     parser.add_argument("--start-from", help="nazwa podejścia, z którego wziąć sieć i pulę")
+    parser.add_argument("--league", action="store_true", help="bez bota regułowego w treningu")
+    parser.add_argument("--rivals", nargs="*", default=[], help="podejścia, z którymi też gra")
+    parser.add_argument("--reference", help="model .npz do porównań w ocenie")
     parser.add_argument("--envs", type=int, default=64)
     parser.add_argument("--processes", type=int, default=5, help="procesy rozgrywające partie")
     parser.add_argument("--steps", type=int, default=256, help="kroków na środowisko w rundzie")
@@ -103,7 +114,12 @@ def parse_args():
     parser.add_argument(
         "--stage-minutes", type=float, default=15, help="ile minut na każdy rozmiar stołu 3-6"
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.league and args.big_tables:
+        parser.error("--league działa na razie tylko 1 na 1")
+    if args.rivals and not args.league:
+        parser.error("--rivals wymaga --league")
+    return args
 
 
 def set_schedule(model, args, progress):
@@ -138,19 +154,26 @@ def main():
         state["sort_colors"] = source.get("sort_colors", False)
         state["reference"] = str(source_dir / "best.npz")
     state["big_tables"] = args.big_tables
+    state["league"] = args.league
     if args.resume:
         state = json.loads((model_dir / "state.json").read_text())
         state.setdefault("reference", None)
         state.setdefault("sort_colors", False)
         state.setdefault("big_tables", False)
+        state.setdefault("league", False)
+        if state["league"] != args.league:
+            raise SystemExit("--league musi być takie samo jak przy starcie tego podejścia")
         # To zmienia znaczenie wejścia sieci, więc liczy się zapis, nie opcja.
         # Rozmiar sieci, --gamma, --batch, --epochs i --steps też są z zapisu.
         print(f"Wznawiam, sort_colors={state['sort_colors']}", flush=True)
 
+    if args.reference:
+        state["reference"] = args.reference
+
     tables = [(2, 1.0)]
     if state["big_tables"]:
         table_name, tables = tables_for(state["minutes"], args.stage_minutes)
-    opponents = opponents_for(state["phase"], state["snapshots"])
+    opponents = opponents_for(state, args.rivals)
     # Po wznowieniu inne ziarna, żeby nie powtarzać tych samych partii
     first_seed = args.seed * 1_000_000 + int(state["minutes"] * 100) * 100
     sort_colors = state["sort_colors"]
@@ -194,7 +217,7 @@ def main():
             export_model(model, first, sort_colors)
             state["snapshots"] = [str(first)]
             state["reference"] = str(first)  # pilnuje, czy gra 1 na 1 nie słabnie
-            env.set_opponents(opponents_for(state["phase"], state["snapshots"]))
+            env.set_opponents(opponents_for(state))
         (run_dir / "settings.json").write_text(json.dumps(vars(args), indent=2))
 
     csv_path = run_dir / "progress.csv"
@@ -252,8 +275,9 @@ def main():
         if state["phase"] in NEXT_PHASE_AT:
             column, threshold = NEXT_PHASE_AT[state["phase"]]
             if row[column] >= threshold:
-                state["phase"] += 1
-        env.set_opponents(opponents_for(state["phase"], state["snapshots"]))
+                # W lidze nie ma fazy z botem regułowym.
+                state["phase"] = 2 if state["league"] else state["phase"] + 1
+        env.set_opponents(opponents_for(state, args.rivals))
         if state["big_tables"]:
             table_name, tables = tables_for(state["minutes"], args.stage_minutes)
             env.set_tables(tables)

@@ -25,7 +25,7 @@ def plot_progress(csv_path, png_path):
     axis.plot(steps, [100 * float(r["vs_rules"]) for r in rows], label="z botem regułowym")
     if rows[-1].get("vs_start"):
         values = [100 * float(r["vs_start"]) for r in rows]
-        axis.plot(steps, values, label="z modelem startowym")
+        axis.plot(steps, values, label="z modelem do porównań")
     for n in range(3, 7):
         if rows[-1].get(f"rules_{n}"):
             values = [100 * float(r[f"rules_{n}"]) for r in rows]
