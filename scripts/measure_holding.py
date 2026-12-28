@@ -1,7 +1,9 @@
 """Sprawdzian: jak model gra, gdy przeciwnik trzyma Błąd lekarski na ręce.
 
 Przeciwnik dostaje tę kartę na początku i zagrywa ją tylko wtedy, gdy od razu
-wygrywa. Tak zagrał człowiek w partii z 2026-12-28. To wyłącznie pomiar:
+wygrywa. Takiej okazji 1 na 1 nie ma nigdy (przeciwnik z 4 zdrowymi organami
+już by wygrał), więc w praktyce trzyma ją do końca i gra dwiema kartami. Tak
+zrobił człowiek w partii z 2026-12-28. To wyłącznie pomiar:
 takiego przeciwnika nie wolno dawać do treningu (CLAUDE.md, "Cel dalszego rozwoju").
 
 Użycie: uv run python scripts/measure_holding.py MODEL PRZECIWNIK --games 10000

@@ -14,6 +14,9 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - Próba `proba9-a` (4 min od zera, 0,87 mln kroków, bez bota regułowego w treningu): 59,2% z regułowym, 38,3% z `najlepszy.npz` (1000 partii na wynik). Tempo ok. 3300 kroków/s.
 - `scripts/measure_holding.py` odtwarza pomiar z partii 1: `najlepszy.npz` z regułowym trzymającym Błąd 68,1% (66,9-69,3, 6000 partii), wcześniej 68,3%.
 
+- "Trzyma Błąd i zagra go tylko dla natychmiastowej wygranej" znaczy w praktyce "nie zagra nigdy": zamiana ciał nie może dać wygranej od razu, bo przeciwnik z 4 zdrowymi organami już by wygrał. Liczby z partii 1 są poprawne, ale mierzą kartę zablokowaną na ręce.
+- `scripts/play_style.py` (na etap 10) pokazuje styl. Próba, 3000 partii ze sobą: po 5 swoich turach `najlepszy.npz` ma na stole 1,04 organu, bot regułowy 1,93. Organ kładzie w 34,5% tur, w których może (regułowy 89,7%). Błąd czeka u niego na ręce średnio 6,1 tury.
+
 ## Partie z ludźmi
 
 | Data | Graczy | Kto grał za radą doradcy | Wynik |
