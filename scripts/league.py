@@ -64,7 +64,7 @@ def main():
     parser.add_argument("prefix", help="początek nazw podejść, np. etap9")
     parser.add_argument("--solo-minutes", type=float, default=45)
     parser.add_argument("--turn-minutes", type=float, default=15)
-    parser.add_argument("--eval-minutes", type=float, default=5)
+    parser.add_argument("--eval-minutes", type=float, default=3)
     parser.add_argument("--eval-games", type=int, default=1000)
     args = parser.parse_args()
     eval_options = ["--eval-minutes", str(args.eval_minutes), "--eval-games", str(args.eval_games)]
