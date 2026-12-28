@@ -4,7 +4,7 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- **Etap 9 w toku od 2026-12-28** (sygnał Adriana). Plan treningu: D7. Rundy 1 i 2 prowadzi `scripts/league.py etap9` (to samo polecenie wznawia), postęp jest w `runs/etap9-liga/log.txt` i `runs/etap9-*/progress.csv`. Potem: `scripts/tournament.py` na ostatnich zapisach, runda 3 dla najlepszej, ocena po 10 000 partii.
+- **Etap 9 w toku od 2026-12-28** (sygnał Adriana). Plan treningu: D7. Rundy 1 i 2 prowadzi `scripts/league.py etap9` (to samo polecenie wznawia), postęp jest w `runs/etap9-liga/log.txt` i `runs/etap9-*/progress.csv`. Rundy 1 i 2 skończone, trwa runda 3 (start 2026-12-28 ok. 23:15, ok. 4 h). Potem: turniej ostatnich zapisów `etap9-final` i ocena po 10 000 partii na innych ziarnach.
 - Zrobione 2026-12-28: analiza pierwszej partii z człowiekiem i poprawka reguły wyboru w doradcy (D5).
 - Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
 - Drugie podejście do treningu 3-6 osób to teraz etap 12. Co poprawić: patrz "Kogo atakuje model" niżej.
@@ -31,6 +31,19 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - Ten sam ruch w tej samej sytuacji (`scripts/compare_choices.py`, 8180 sytuacji): różne ziarna 70-71%, dwa kolejne zapisy jednej sieci 87%. Ten sam rodzaj ruchu: 81-82% i 92%.
 - Styl ogólny jest prawie taki sam (1500 partii każda ze sobą): organ, gdy można, 46-60% (`najlepszy` 34,5%), Błąd czeka 3,2-3,7 tury (`najlepszy` 6,1), odrzucenia 34-37% ruchów (`najlepszy` 48,6%).
 - Wniosek: ziarno zmienia szczegóły, a nie strategię ani siłę. Runda 2 może przez to dać mało. Jeśli po niej nie będzie wyraźnego zysku nad rundą 1, następny krok to sieć ucząca się wyłącznie ogrywać najlepszą (nagroda dalej tylko za wynik).
+
+**Po rundzie 2** (każda sieć jeszcze 45 min, ok. 8,2 mln kroków). Turniej, 3000 partii na parę, błąd ok. ±1,8 pkt proc.:
+
+| | liga-1 | liga-2 | liga-3 | solo-1 | solo-2 | solo-3 | `najlepszy` |
+|---|---|---|---|---|---|---|---|
+| liga-1 | - | 49,1% | 48,7% | 54,8% | 52,0% | 52,4% | 47,1% |
+| liga-2 | 50,9% | - | 49,9% | 55,1% | 54,2% | 53,7% | 46,8% |
+| liga-3 | 51,3% | 50,1% | - | 54,0% | 53,2% | 54,6% | 48,5% |
+
+- Runda 2 dała zysk: sieci po niej wygrywają z sieciami po rundzie 1 średnio 53,8%. Nie wiadomo, ile z tego dali rywale, a ile sama dłuższa nauka i większe paczki, bo nie było próby bez rywali.
+- Do `najlepszy.npz` nadal trochę brakuje (47,5% średnio).
+- Do rundy 3 idzie `etap9-liga-3`. Różnica do `liga-2` jest w granicach błędu.
+- Runda 3: `scripts/league_final.py etap9 etap9-liga-3 etap9-liga-2 etap9-liga-1` (to samo polecenie wznawia), postęp w `runs/etap9-final/liga.txt`.
 
 ## Partie z ludźmi
 

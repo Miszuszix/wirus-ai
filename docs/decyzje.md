@@ -17,12 +17,12 @@ Szablon:
 - Decyzja:
   - Runda 1: trzy sieci od zera (ziarna 1, 2, 3), po 45 minut: bot losowy, potem od razu self-play.
   - Runda 2: 40% partii z dwiema pozostałymi sieciami, reszta z własnymi wersjami. Trenują na zmianę po 15 minut, 3 kolejki.
-  - Runda 3: najlepsza z turnieju dostaje długi trening końcowy z malejącą szybkością uczenia i entropią.
+  - Runda 3: najlepsza z turnieju uczy się dalej na przemian z łowcami (sieci grające tylko z nią, żeby ją ogrywać), a na końcu dostaje 2 godziny z malejącą szybkością uczenia i entropią. Łowców dołożyłem, bo trzy ziarna odkryły prawie ten sam styl.
   - Całość liczę jako jedno podejście z limitu 4, a czas wszystkich rund razem wchodzi do limitu 10 godzin.
 - Dlaczego: jedna sieć grająca ze sobą utrwala jeden styl. Rywale z innych ziaren mogą go ukarać, a nikt nie musi podpowiadać, za co.
 - Bot regułowy i `najlepszy.npz` nie są przeciwnikami w treningu, tylko w ocenie. Pilnuje tego test w `tests/test_league.py`.
-- Odrzucone możliwości: start z `etap5-*` (uczyły się na bocie regułowym), sieć szukająca wyłącznie słabości innych (można dołożyć, jeśli liga nie wystarczy).
-- Jak zmienić: `src/wirus/rl/league.py` i `scripts/league.py`, trzeba uczyć od nowa.
+- Odrzucone możliwości: start z `etap5-*` (uczyły się na bocie regułowym).
+- Jak zmienić: `src/wirus/rl/league.py`, `scripts/league.py` i `scripts/league_final.py`, trzeba uczyć od nowa.
 
 ## D6. Dwa modele: osobny dla 2 graczy, osobny dla 3-6 (2026-12-25, etap 7)
 
