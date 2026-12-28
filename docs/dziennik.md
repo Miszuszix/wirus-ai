@@ -20,6 +20,18 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - `etap9-solo-1` (45 min, 8,4 mln kroków): z `najlepszy.npz` **44,1%** (42,7-45,5, 5000 partii, nowe ziarna). Szybkie oceny pokazywały 47-50%: używają stale tych samych 1000 rozdań, więc cała krzywa może być przesunięta o ok. 3 pkt proc. Do wniosków tylko mecze na innych ziarnach. To poziom `etap5-b` (44,7% z `najlepszy.npz`), osiągnięty bez bota regułowego.
 - Styl `etap9-solo-1` ze sobą (1500 partii, wstępnie): 1,77 organu po 5 turach, organ kładzie w 50,6% możliwych tur, Błąd czeka 3,7 tury.
 
+**Po rundzie 1** (trzy sieci od zera, po 45 min, ok. 8,4 mln kroków). Turniej, 2500 partii na parę, błąd ok. ±2 pkt proc., wiersz wygrywa z kolumną:
+
+| | solo-1 | solo-2 | solo-3 | `najlepszy` |
+|---|---|---|---|---|
+| solo-1 | - | 49,8% | 47,5% | 44,1% |
+| solo-2 | 50,2% | - | 49,9% | 45,8% |
+| solo-3 | 52,5% | 50,1% | - | 45,0% |
+
+- Ten sam ruch w tej samej sytuacji (`scripts/compare_choices.py`, 8180 sytuacji): różne ziarna 70-71%, dwa kolejne zapisy jednej sieci 87%. Ten sam rodzaj ruchu: 81-82% i 92%.
+- Styl ogólny jest prawie taki sam (1500 partii każda ze sobą): organ, gdy można, 46-60% (`najlepszy` 34,5%), Błąd czeka 3,2-3,7 tury (`najlepszy` 6,1), odrzucenia 34-37% ruchów (`najlepszy` 48,6%).
+- Wniosek: ziarno zmienia szczegóły, a nie strategię ani siłę. Runda 2 może przez to dać mało. Jeśli po niej nie będzie wyraźnego zysku nad rundą 1, następny krok to sieć ucząca się wyłącznie ogrywać najlepszą (nagroda dalej tylko za wynik).
+
 ## Partie z ludźmi
 
 | Data | Graczy | Kto grał za radą doradcy | Wynik |
