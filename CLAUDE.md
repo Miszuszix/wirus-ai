@@ -32,6 +32,10 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
 - Nie podpowiadaj sieci strategii: ma ją odkryć sama (patrz "Cel dalszego rozwoju" i "Uwagi o strategii"). [A]
 - Gdy zapadnie nowa decyzja, zaktualizuj ten plik, w tym linię "Aktualny etap". [P]
 - **Po każdej małej zmianie w kodzie Claude sam robi commit, bez pytania i bez pusha**, żeby dało się wrócić do poprzedniej wersji. Push na `main` wolno mu zrobić na koniec każdego etapu. [A]
+- **Informuj Adriana w trakcie pracy:** [A]
+  - co jakiś czas napisz, w jakim stanie jest trening;
+  - przed długą komendą napisz, ile mniej więcej potrwa;
+  - co jakiś czas napisz prostymi słowami, na chłopski rozum, co się teraz dzieje w projekcie.
 - Notatki robocze Claude'a są w `docs/`, zacznij od `docs/README.md`. Claude prowadzi je sam i dba o ich aktualność. [A]
 
 ## Tryb samodzielny
