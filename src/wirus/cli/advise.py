@@ -22,7 +22,7 @@ from wirus.engine.cards import (
 )  # fmt: skip
 from wirus.engine.moves import DRAW, PLAY_EPIDEMIC, PLAY_TRANSPLANT, Move
 from wirus.engine.tracker import TableError, TableTracker
-from wirus.rl.advisor import Advisor, clearly_worse
+from wirus.rl.advisor import NETWORK_SAYS_YES, Advisor, clearly_worse
 
 SAVE_PATH = Path("runs/doradca/ostatnia-partia.pkl")
 COLOR_LETTERS = "cznyw"  # czerwony, zielony, niebieski, żółty, wielokolorowy
@@ -175,7 +175,7 @@ class Session:
         stats = self.cached_stats[key]
         print(f"\n  NAJLEPSZY RUCH: {move_text(stats[0].move, self.names)}")
         print(stats_table(stats, self.names, limit=6))
-        print(explain_best(stats, self.names, clearly_worse))
+        print(explain_best(stats, self.names, clearly_worse, NETWORK_SAYS_YES))
         print(STATS_LEGEND)
         move = self.ask_my_move(stats)
         self.turn_started = True

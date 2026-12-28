@@ -5,8 +5,11 @@ import random
 from helpers import B, G, R, Y, body, make_game, organ_card, vac, vir
 
 from wirus.bots.simple import RuleBot
+from wirus.cli.text import explain_best
 from wirus.engine.moves import DISCARD, PLAY_ORGAN, PLAY_VIRUS, Move
-from wirus.rl.advisor import Advisor, MoveStats, clearly_worse, rank, simulate
+from wirus.rl.advisor import (
+    NETWORK_SAYS_YES, Advisor, MoveStats, clearly_worse, rank, simulate,
+)  # fmt: skip
 
 
 def make_advisor():
@@ -76,3 +79,29 @@ def test_recommendation_trusts_network_unless_simulations_are_clear():
     # Wyraźna przewaga w symulacjach przebija sieć.
     clear = MoveStats("lepszy", games=400, wins=260, network=0.01)
     assert rank([clear, liked], [clear, liked])[0].move == "lepszy"
+
+
+def test_network_does_not_decide_when_it_likes_none_of_the_moves():
+    # Tura 12 z partii z człowiekiem: ulubiony ruch sieci odpadł w symulacjach,
+    # a o reszcie zdecydowało porównanie 0,07% z 0,0001%.
+    favourite = MoveStats("odrzuca 3", games=60, wins=10, network=0.999)
+    discard = MoveStats("odrzuca 2", games=1000, wins=370, network=7e-4)
+    organ = MoveStats("organ", games=1000, wins=410, network=1.4e-6)
+    order = rank([favourite, discard, organ], [discard, organ])
+    assert [s.move for s in order] == ["organ", "odrzuca 2", "odrzuca 3"]
+
+
+def test_explanation_says_who_decided():
+    discard = Move(DISCARD, (vac(G),))
+    organ = Move(PLAY_ORGAN, (organ_card(Y),), ((0, Y),))
+    names = ["Ty", "Ala"]
+
+    def explain(network):
+        stats = [
+            MoveStats(organ, games=1000, wins=410, network=network),
+            MoveStats(discard, games=1000, wins=400, network=0.0),
+        ]
+        return explain_best(stats, names, clearly_worse, NETWORK_SAYS_YES)
+
+    assert "najchętniej gra sieć" in explain(0.9)
+    assert "najwyższy wynik" in explain(0.001)

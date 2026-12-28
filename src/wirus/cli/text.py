@@ -101,7 +101,7 @@ STATS_LEGEND = (
 )
 
 
-def explain_best(stats, names, clearly_worse):
+def explain_best(stats, names, clearly_worse, network_says_yes):
     """Krótkie "dlaczego": porównanie najlepszego ruchu z następnymi."""
     best = stats[0]
     if len(stats) == 1:
@@ -113,10 +113,15 @@ def explain_best(stats, names, clearly_worse):
         similar.append(str(number))
     lines = []
     if similar:
+        if best.network >= network_says_yes:
+            reason = "Spośród nich nr 1 najchętniej gra sieć."
+        else:
+            reason = "Sieć żadnego z nich nie poleca, więc nr 1 ma po prostu najwyższy wynik."
         lines.append(
             "  Symulacje nie rozróżniają nr 1 od ruchów nr: "
             + ", ".join(similar[:5])
-            + ". Spośród nich nr 1 najchętniej gra sieć."
+            + ". "
+            + reason
         )
     other = stats[1]
     healthy = best.my_healthy / best.games - other.my_healthy / other.games

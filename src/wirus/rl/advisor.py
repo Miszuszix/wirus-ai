@@ -10,6 +10,7 @@ uczciwsze, bo żaden ruch nie dostaje lepszych kart niż inne.
 Wynik symulacji ma błąd, a ruchy często różnią się o 1-2 pkt proc. Ruch
 z najwyższym wynikiem bywa więc tylko szczęśliwcem. Dlatego wśród ruchów,
 których symulacje nie potrafią rozróżnić, polecamy ten, który woli sieć.
+Jeśli sieć żadnego z nich naprawdę nie poleca, zostaje najwyższy wynik.
 """
 
 import multiprocessing
@@ -25,6 +26,7 @@ from wirus.rl.model_bot import ModelBot
 
 MAX_TURNS = 400  # dłuższa symulacja liczy się jako niewygrana
 ROUNDS_AHEAD = 3  # po ilu kolejkach liczymy zdrowe organy
+NETWORK_SAYS_YES = 0.10  # od ilu (0-1) uznajemy, że sieć naprawdę poleca ruch
 MIN_DEALS = 60  # tyle rozdań dostaje każdy ruch, zanim cokolwiek odrzucimy
 
 
@@ -74,7 +76,10 @@ def rank(stats, alive):
     """
     top = max(alive, key=lambda s: s.win_share)
     similar = [s for s in alive if not clearly_worse(s, top)]
-    recommended = max(similar, key=lambda s: (s.network, s.win_share))
+    # Sieć rozstrzyga tylko wtedy, gdy coś poleca. Porównywanie np. 0,07%
+    # z 0,0001% to szum, a jej ulubiony ruch mógł już odpaść w symulacjach.
+    liked = [s for s in similar if s.network >= NETWORK_SAYS_YES]
+    recommended = max(liked, key=lambda s: (s.network, s.win_share)) if liked else top
     dropped = [s for s in stats if s not in alive]
     others = [s for s in alive if s is not recommended]
     others.sort(key=lambda s: s.win_share, reverse=True)
