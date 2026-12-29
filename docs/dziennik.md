@@ -7,7 +7,7 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - **Etap 9 w toku od 2026-12-28** (sygnał Adriana). Plan treningu: D7. Rundy 1 i 2 prowadzi `scripts/league.py etap9` (to samo polecenie wznawia), postęp jest w `runs/etap9-liga/log.txt` i `runs/etap9-*/progress.csv`. Rundy 1 i 2 skończone, runda 3 **wznowiona 2026-12-29 ok. 11:40** po przerwie nocnej, koniec ok. 15:30-16:00. Gdyby się urwała, to samo polecenie wznawia, w tle: `timeout --kill-after=5m 320m .venv/bin/python scripts/league_final.py etap9 etap9-liga-3 etap9-liga-2 etap9-liga-1 >> runs/etap9-final/liga.txt 2>&1`. Wykres dla niego: `runs/podglad/dane.py`, potem `data.json` do artefaktu 46e78594-72e9-4dc4-977d-2f2d5c43ada4, co 15 min. Potem: turniej ostatnich zapisów `etap9-final` i ocena po 10 000 partii na innych ziarnach.
 - Zrobione 2026-12-28: analiza pierwszej partii z człowiekiem i poprawka reguły wyboru w doradcy (D5).
 - Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
-- Drugie podejście do treningu 3-6 osób to teraz etap 12. Co poprawić: patrz "Kogo atakuje model" niżej.
+- Drugie podejście do treningu 3-6 osób to teraz etap 12. Zgoda Adriana z 2026-12-29: puścić go w tle zaraz po etapie 9, a w tym czasie robić etapy 10 i 11. Co poprawić: patrz "Kogo atakuje model" niżej.
 
 ## Etap 9
 

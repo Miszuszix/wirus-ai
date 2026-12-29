@@ -294,7 +294,7 @@ Ten zestaw (Python 3.13.18, wersje z tabeli, torch z PyPI) zainstalował się w 
 
 ## Etapy projektu
 
-Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Etapy 9-12 dopisane 2026-12-28: GUI po skończeniu modelu to decyzja Adriana [A], kolejność i podział to propozycja. Dokładny podział etapów 2-8 oraz progi i limity w "Gotowe, gdy" to propozycja. [P]
+Etapy 0 i 1 oraz start kodu w etapie 2 ustalił Adrian. Kolejność "najpierw PPO 1 na 1, potem więcej graczy" też jest jego decyzją. Etapy 9-12 dopisane 2026-12-28: GUI po skończeniu modelu to decyzja Adriana [A], podział to propozycja. Trening etapu 12 równolegle z etapami 10 i 11 Adrian zatwierdził 2026-12-29. [A] Dokładny podział etapów 2-8 oraz progi i limity w "Gotowe, gdy" to propozycja. [P]
 
 "Dolna granica" oznacza dolny koniec 95% przedziału ufności odsetka wygranych. Miejsca startowe zawsze losowe, ziarna inne niż w treningu.
 
@@ -466,6 +466,8 @@ Powód: w partii z człowiekiem (2026-12-28) model przegrał, nie kładąc ani j
 - wynik z przeciwnikiem trzymającym Błąd lekarski jest zmierzony i zapisany. To tylko sprawdzian, nie część treningu.
 
 **Limit:** najwyżej 4 podejścia, razem do 10 godzin. Jeśli nowy model nie będzie lepszy, zostaje obecny.
+
+**Kolejność po etapie 9 (2026-12-29):** trening etapu 12 rusza w tle zaraz po etapie 9, a równolegle powstają etapy 10 i 11. [A]
 
 ### Etap 10: jakie strategie odkrył bot
 
