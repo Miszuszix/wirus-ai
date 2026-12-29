@@ -72,6 +72,7 @@ Python 3.13, PyTorch, Stable-Baselines3 (`MaskablePPO`), Gymnasium, NumPy. Stron
 | ⚖️ | druga wersja modelu 1 na 1, uczona wyłącznie na grze z innymi sieciami: wyszedł remis z obecną |
 | ⚖️ | druga wersja modelu na 3-6 osób, uczona tak samo: remis przy 5-6 osobach, słabsza przy 3-4, więc zostaje obecna |
 | 🔜 | sprawdzian na ludziach |
+| 💡 | pomysł: sieć, która pamięta, co kto robił w poprzednich turach |
 
 **Czego jeszcze nie wiemy:** jak bot radzi sobie z ludźmi. Zapisana jest dopiero jedna taka partia i bot ją przegrał, bo przeciwnik przejrzał jego plan i do końca trzymał Błąd lekarski na ręce.
 

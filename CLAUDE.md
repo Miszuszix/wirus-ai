@@ -500,7 +500,7 @@ Po skończeniu modelu. [A] Powód: wpisywanie skrótów i ruchów co turę jest 
 
 ### ⚠️ Etap 12: mocniejszy model dla 3-6 graczy
 
-**Zakończony 2026-12-30 bez osiągnięcia celu**, 1 podejście, ok. 8,7 h. Przy stole z obecnym modelem nowa sieć wygrywa 28,5 / 23,8 / 19,8 / 16,8% przy 3 / 4 / 5 / 6 osobach (równa gra: 33,3 / 25 / 20 / 16,7%), po 10 000 partii. Zostaje obecny model. Nowa sieć nie bije już tylko następnego gracza (37% ataków zamiast 82%), ale nie gra przez to lepiej. [S]
+**Zakończony 2026-12-30 bez osiągnięcia celu**, 1 podejście, ok. 8,7 h. Przy stole z obecnym modelem nowa sieć wygrywa 28,5 / 23,8 / 19,8 / 16,8% przy 3 / 4 / 5 / 6 osobach (równa gra: 33,3 / 25 / 20 / 16,7%), po 10 000 partii. Zostaje obecny model. Nowa sieć nie bije już tylko następnego gracza (37% ataków zamiast 82%), ale nie gra przez to lepiej. [S] Miała za sobą ok. połowę nauki obecnego modelu (28,5 mln kroków do 55 mln), więc douczenie mogłoby jeszcze pomóc. [W]
 
 Ta sama metoda co w etapie 9. [P] Obecny model atakuje prawie tylko następnego gracza (dziennik, etap 7).
 

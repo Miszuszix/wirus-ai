@@ -6,6 +6,7 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 - **Etap 9: podejście 1 skończone 2026-12-29, wynik to praktycznie remis z `najlepszy.npz`** (sekcja "Etap 9", "Po rundzie 3"). Najlepszy zapis: `models/etap9-final/step0026411008.npz` (poza gitem!). Czeka na decyzję Adriana, czy ma zastąpić obecny. Do tego czasu `models/najlepszy.npz` bez zmian. Z limitu 10 h zostało ok. 1,5 h.
 - **Etap 12: podejście 1 skończone 2026-12-30, cel nieosiągnięty** (sekcja "Etap 12", "Po rundzie 3"). `models/najlepszy-3-6.npz` zostaje. Zużyte ok. 8,7 h z 10 h, więc na drugie podejście potrzebna zgoda Adriana. Nowa sieć: `models/etap12-final/step0017694720.npz` (poza gitem!).
+- **Następny krok wybiera Adrian:** sieć 1 na 1 z pamięcią ruchów (propozycja Claude'a, od zera, ok. 8 h) albo douczenie nowej sieci na 3-6 osób.
 - Etap 10 skończony 2026-12-29: `docs/strategie.md` (skrypty `play_style.py`, `strategy_facts.py`, `habit_value.py`). 
 - Etap 11 skończony 2026-12-29: strona `wirus.web.server` (D9). Sprawdzian klikający całą partię w przeglądarce: `scripts/check_web.py`. Nie sprawdzone na prawdziwym telefonie: zaporę musi otworzyć Adrian (polecenie w README).
 - Pomysł na kolejne podejście 1 na 1: pamięć ostatnich ruchów przeciwnika na wejściu sieci (`docs/strategie.md`, "Słaby punkt"). Uczenie od zera, a z limitu etapu 9 zostało ok. 1,5 h, więc wymaga zgody Adriana.
@@ -43,7 +44,8 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - Obecny model wśród nowych też wygrywa rzadziej niż 1/n, najbardziej przy 5 i 6 osobach. Czyli to nie jest prosta drabinka "lepszy i gorszy": samotny gracz o innym stylu traci w obie strony.
 - Kogo atakuje (`scripts/measure_targets.py`, 6 osób, sam ze sobą, 400 partii), 1 to następny gracz: obecny 82 / 12 / 4 / 1 / 0%, nowa 37 / 35 / 15 / 5 / 8%. Nauka od zera przy dużych stołach usunęła nawyk z 1 na 1, ale nie dała przez to silniejszej gry.
 - Domysł, niesprawdzony: gdy cały stół bije następnego, rozkładanie ataków przy 3 osobach się nie opłaca, bo nikt nie hamuje sąsiada.
-- Wniosek: w etapie 9 i 12 ta sama metoda dochodzi do poziomu obecnych modeli i staje. Dłuższa nauka raczej tego nie zmieni, prędzej nowa informacja na wejściu sieci (pamięć ruchów).
+- **Porównanie nie było równe pod względem nauki.** Obecny model ma za sobą 55 mln kroków (33 mln 1 na 1 i 22 mln przy stołach 2-6), a nowa sieć 28,5 mln (5,6 + 5,2 + 17,7). Reszta z ok. 8,7 h poszła na dwie pozostałe sieci i dwóch łowców. Obecny uczył się też z botem regułowym.
+- Wnioski: 1 na 1 nowa sieć miała więcej nauki niż obecna (43 mln do 33 mln) i wyszedł remis, więc tam dłuższa nauka raczej nic nie da. Przy 3-6 osobach wyniki powoli rosły do końca, więc douczenie mogłoby jeszcze pomóc. Ile dała każda z przyczyn, nie było mierzone.
 
 ## Etap 9
 

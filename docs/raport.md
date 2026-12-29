@@ -1,6 +1,6 @@
-# Raport, stan na 2026-12-28
+# Raport, stan na 2026-12-30
 
-Wszystkie etapy są ukończone. Silnik, boty, modele, granie w terminalu i doradca działają dla 2-6 graczy. Plan dalszego rozwoju (etapy 9-12) jest w [CLAUDE.md](../CLAUDE.md).
+Silnik, boty, modele, granie w terminalu i doradca (terminal i strona) działają dla 2-6 graczy. Poniżej jest opis etapów 0-8, a etapy 9-12 podsumowuje dopisek na końcu.
 
 ## Co możesz uruchomić
 
@@ -99,5 +99,5 @@ Pełny opis i sposób zmiany jest w [decyzje.md](decyzje.md):
 - **Etap 9 (nowy model 1 na 1):** remis z obecnym (50,6%), z botem regułowym trochę słabszy. Obecny zostaje.
 - **Etap 10 (strategie bota):** opis w `docs/strategie.md`.
 - **Etap 11 (doradca jako strona):** działa na laptopie, na prawdziwym telefonie niesprawdzony.
-- **Etap 12 (nowy model na 3-6 osób):** cel nieosiągnięty, remis przy 5-6 osobach i słabszy przy 3-4. Obecny zostaje.
+- **Etap 12 (nowy model na 3-6 osób):** cel nieosiągnięty, remis przy 5-6 osobach i słabszy przy 3-4. Obecny zostaje. Nowy miał ok. połowę jego nauki.
 - Szczegóły i liczby są w `docs/dziennik.md`.
