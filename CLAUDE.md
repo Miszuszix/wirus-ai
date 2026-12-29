@@ -36,6 +36,8 @@ Gdy instrukcja i ustalenia Adriana się różnią, **wygrywają ustalenia Adrian
   - co jakiś czas napisz, w jakim stanie jest trening;
   - przed długą komendą napisz, ile mniej więcej potrwa;
   - co jakiś czas napisz prostymi słowami, na chłopski rozum, co się teraz dzieje w projekcie.
+- **`README.md` to wizytówka repo, które od 2026-12-29 jest publiczne.** Claude aktualizuje je sam: po każdym etapie, nowym modelu i ważnym wyniku poprawia liczby, tabelę etapów i wykresy (`scripts/readme_charts.py`). [A] Pisze prosto, dla kolegów Adriana, i podaje tylko zmierzone wyniki, także te słabe. [P]
+- Repo jest publiczne, więc do commitów nie trafiają hasła, prywatne dane ani zapisy partii z ludźmi. [P]
 - Notatki robocze Claude'a są w `docs/`, zacznij od `docs/README.md`. Claude prowadzi je sam i dba o ich aktualność. [A]
 
 ## Tryb samodzielny
@@ -272,7 +274,7 @@ Kodowanie stanu, lista akcji i nagroda **nie są jeszcze zaprojektowane**. Proje
 - 7,11 GiB RAM. Mało, więc uważać na liczbę równoległych środowisk przy treningu. [W]
 - Systemowy Python 3.15.3; można używać `uv`
 - PyCharm
-- Prywatne repo GitHub o nazwie `wirus-ai`
+- Repo GitHub `wirus-ai`, publiczne od 2026-12-29 (wcześniej prywatne)
 
 ### Wersja Pythona: 3.13 przez uv [P]
 
