@@ -6,7 +6,7 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 - **Etap 9: podejście 1 skończone 2026-12-29, wynik to praktycznie remis z `najlepszy.npz`** (sekcja "Etap 9", "Po rundzie 3"). Najlepszy zapis: `models/etap9-final/step0026411008.npz` (poza gitem!). Czeka na decyzję Adriana, czy ma zastąpić obecny. Do tego czasu `models/najlepszy.npz` bez zmian. Z limitu 10 h zostało ok. 1,5 h.
 - **Etap 12 w toku od 2026-12-29 15:34**, w tle: `timeout --kill-after=5m 330m .venv/bin/python scripts/league.py etap12 --tables 3 4 5 6 --reference models/najlepszy-3-6.npz --eval-minutes 5 >> runs/etap12-liga/log.txt 2>&1` (to samo polecenie wznawia). Rundy 1 i 2 to ok. 4,5 h, potem turniej i `scripts/league_final.py etap12 NAJLEPSZA INNE --tables 3 4 5 6 --reference models/najlepszy-3-6.npz` (ok. 4 h).
-- Równolegle: etap 10, potem 11.
+- Równolegle: etap 10 (`scripts/play_style.py`, `strategy_facts.py`, `habit_value.py`, wyniki w `runs/tmp/etap10-*.txt`, opis trafi do `docs/strategie.md`), potem 11.
 - Zrobione 2026-12-28: analiza pierwszej partii z człowiekiem i poprawka reguły wyboru w doradcy (D5).
 - Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
 - Drugie podejście do treningu 3-6 osób to teraz etap 12. Zgoda Adriana z 2026-12-29: puścić go w tle zaraz po etapie 9, a w tym czasie robić etapy 10 i 11. Kod jest gotowy (D8), krótka próba `proba12-*` przeszła. Start: `scripts/league.py etap12 --tables 3 4 5 6 --reference models/najlepszy-3-6.npz`. Co poprawić: patrz "Kogo atakuje model" niżej.
