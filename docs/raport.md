@@ -93,3 +93,11 @@ Pełny opis i sposób zmiany jest w [decyzje.md](decyzje.md):
 2. Obejrzyj podgląd jednej partii (`watch --step`).
 3. Spróbuj wpisać do doradcy prawdziwą partię. Czy skróty kart są wygodne przy stole?
 4. Zerknij na D2 i na "Pytania otwarte" w CLAUDE.md (pusta talia i pusty stos).
+
+## Dopisek 2026-12-30: etapy 9-12
+
+- **Etap 9 (nowy model 1 na 1):** remis z obecnym (50,6%), z botem regułowym trochę słabszy. Obecny zostaje.
+- **Etap 10 (strategie bota):** opis w `docs/strategie.md`.
+- **Etap 11 (doradca jako strona):** działa na laptopie, na prawdziwym telefonie niesprawdzony.
+- **Etap 12 (nowy model na 3-6 osób):** cel nieosiągnięty, remis przy 5-6 osobach i słabszy przy 3-4. Obecny zostaje.
+- Szczegóły i liczby są w `docs/dziennik.md`.

@@ -3,9 +3,9 @@
 AI uczące się grać w grę karcianą **Wirus!** (Muduko / Tranjis Games) metodą PPO z curriculum learningiem.
 Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ruch i pokazuje statystyki.
 
-Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-28.
+Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-30.
 
-**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Etap 9: pierwsze podejście dało remis z obecnym modelem, wybór modelu czeka na Adriana. Etap 10 ukończony (`docs/strategie.md`). Etap 11 ukończony (`wirus.web.server`). W toku: trening etapu 12 w tle.**
+**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Etap 9: pierwsze podejście dało remis z obecnym modelem, wybór modelu czeka na Adriana. Etap 10 ukończony (`docs/strategie.md`). Etap 11 ukończony (`wirus.web.server`). Etap 12 ⚠️: nowy model nie przebił obecnego, zostaje `najlepszy-3-6.npz`. Następny krok wybiera Adrian.**
 
 **Tryb: sygnał startu etapu 9 od Adriana 2026-12-28.**
 
@@ -498,7 +498,9 @@ Po skończeniu modelu. [A] Powód: wpisywanie skrótów i ruchów co turę jest 
 
 **Gotowe, gdy** całą zapisaną partię 6-osobową da się wprowadzić samymi kliknięciami, stan zgadza się z silnikiem po każdym ruchu, a zwykły ruch przeciwnika to najwyżej 3 kliknięcia.
 
-### Etap 12: mocniejszy model dla 3-6 graczy
+### ⚠️ Etap 12: mocniejszy model dla 3-6 graczy
+
+**Zakończony 2026-12-30 bez osiągnięcia celu**, 1 podejście, ok. 8,7 h. Przy stole z obecnym modelem nowa sieć wygrywa 28,5 / 23,8 / 19,8 / 16,8% przy 3 / 4 / 5 / 6 osobach (równa gra: 33,3 / 25 / 20 / 16,7%), po 10 000 partii. Zostaje obecny model. Nowa sieć nie bije już tylko następnego gracza (37% ataków zamiast 82%), ale nie gra przez to lepiej. [S]
 
 Ta sama metoda co w etapie 9. [P] Obecny model atakuje prawie tylko następnego gracza (dziennik, etap 7).
 
