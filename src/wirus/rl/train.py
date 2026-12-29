@@ -7,6 +7,7 @@ Curriculum:
 
 Liga (--league): bot losowy, a potem od razu self-play. Bot regułowy nie jest
 wtedy przeciwnikiem, służy tylko do oceny. --rivals dokłada do puli inne sieci.
+Z --tables 3 4 5 6 liga gra od początku przy takich stołach, losowanych po równo.
 
 Większe stoły (--big-tables, start z modelu 1 na 1): po kolei 3, 4, 5 i 6
 osób z domieszką mniejszych stołów, na końcu losowo od 2 do 6 osób.
@@ -46,8 +47,13 @@ POOL_SIZE = 12  # ile starszych wersji trzymamy w puli self-play
 FIELDS = [
     "steps", "minutes", "phase", "vs_random", "vs_rules", "entropy", "explained_variance",
     "vs_start", "rules_3", "rules_4", "rules_5", "rules_6",
+    "old_3", "old_4", "old_5", "old_6",
 ]  # fmt: skip
 # rules_3 do rules_6: stół na tyle osób, gdzie reszta to boty regułowe
+# old_3 do old_6: tak samo, ale reszta to model do porównań (--reference)
+
+# Przy większym stole trudniej wygrać nawet z losowymi, więc próg jest niższy.
+BIG_TABLE_RANDOM_AT = 0.80
 
 
 def opponents_for(state, rivals=(), hunter=False):
@@ -75,6 +81,51 @@ def tables_for(minutes, stage_minutes):
     # Mniejsze stoły zostają w domieszce, żeby model ich nie zapomniał.
     smaller = [(n, 0.4 / (size - 2)) for n in range(2, size)]
     return f"{size} graczy", [*smaller, (size, 0.6)]
+
+
+def evaluation_matches(state):
+    """Mecze szybkiej oceny: pary (kolumna w progress.csv, boty na pozostałych miejscach)."""
+    reference = state["reference"]
+    if state["tables"]:
+        # Ta sieć nie uczy się gry 1 na 1, więc oceniamy ją tylko przy jej stołach.
+        matches = [("vs_random", ["random"] * (min(state["tables"]) - 1))]
+        matches += [(f"rules_{n}", ["rules"] * (n - 1)) for n in state["tables"]]
+        if reference:
+            matches += [(f"old_{n}", [reference] * (n - 1)) for n in state["tables"]]
+        return matches
+    matches = [("vs_random", ["random"]), ("vs_rules", ["rules"])]
+    if reference:
+        matches.append(("vs_start", [reference]))
+    if state["big_tables"]:
+        matches += [(f"rules_{n}", ["rules"] * (n - 1)) for n in range(3, 7)]
+    return matches
+
+
+def score_of(row, state):
+    """Jedna liczba do wyboru best.npz."""
+    if state["tables"]:
+        # Ile razy więcej wygranych niż przy równej grze, średnio po stołach
+        column = "old" if state["reference"] else "rules"
+        ratios = [n * row[f"{column}_{n}"] for n in state["tables"]]
+        return sum(ratios) / len(ratios)
+    if state["big_tables"]:
+        return big_table_score(row)
+    # Średnia z meczów z botem regułowym i modelem startowym
+    return (row["vs_rules"] + row.get("vs_start", row["vs_rules"])) / 2
+
+
+def next_phase(row, state):
+    """Faza curriculum po tej ocenie."""
+    phase = state["phase"]
+    if phase not in NEXT_PHASE_AT:
+        return phase
+    column, threshold = NEXT_PHASE_AT[phase]
+    if state["tables"]:
+        threshold = BIG_TABLE_RANDOM_AT
+    if row[column] < threshold:
+        return phase
+    # W lidze nie ma fazy z botem regułowym.
+    return 2 if state["league"] else phase + 1
 
 
 def big_table_score(row):
@@ -115,9 +166,14 @@ def parse_args():
     parser.add_argument(
         "--stage-minutes", type=float, default=15, help="ile minut na każdy rozmiar stołu 3-6"
     )
+    parser.add_argument(
+        "--tables", nargs="+", type=int, choices=range(3, 7), help="stałe rozmiary stołu w lidze"
+    )
     args = parser.parse_args()
     if args.league and args.big_tables:
-        parser.error("--league działa na razie tylko 1 na 1")
+        parser.error("--big-tables gra z botem regułowym, w lidze użyj --tables")
+    if args.tables and not args.league:
+        parser.error("--tables wymaga --league")
     if args.rivals and not args.league:
         parser.error("--rivals wymaga --league")
     if args.hunter and not args.rivals:
@@ -158,14 +214,18 @@ def main():
         state["reference"] = str(source_dir / "best.npz")
     state["big_tables"] = args.big_tables
     state["league"] = args.league
+    state["tables"] = args.tables
     if args.resume:
         state = json.loads((model_dir / "state.json").read_text())
         state.setdefault("reference", None)
         state.setdefault("sort_colors", False)
         state.setdefault("big_tables", False)
         state.setdefault("league", False)
+        state.setdefault("tables", None)
         if state["league"] != args.league:
             raise SystemExit("--league musi być takie samo jak przy starcie tego podejścia")
+        if state["tables"] != args.tables:
+            raise SystemExit("--tables musi być takie samo jak przy starcie tego podejścia")
         # To zmienia znaczenie wejścia sieci, więc liczy się zapis, nie opcja.
         # Rozmiar sieci, --gamma, --batch, --epochs i --steps też są z zapisu.
         print(f"Wznawiam, sort_colors={state['sort_colors']}", flush=True)
@@ -174,6 +234,8 @@ def main():
         state["reference"] = args.reference
 
     tables = [(2, 1.0)]
+    if state["tables"]:
+        tables = [(size, 1.0) for size in state["tables"]]
     if state["big_tables"]:
         table_name, tables = tables_for(state["minutes"], args.stage_minutes)
     opponents = opponents_for(state, args.rivals, args.hunter)
@@ -227,6 +289,9 @@ def main():
     if not csv_path.exists():
         with open(csv_path, "w", newline="") as file:
             csv.writer(file).writerow(FIELDS)
+    # Wznawiane podejście mogło zacząć ze starszym, krótszym zestawem kolumn.
+    with open(csv_path, newline="") as file:
+        columns = next(csv.reader(file))
 
     # Ctrl+C albo zwykłe zatrzymanie procesu: kończymy rundę i zapisujemy model.
     stopping = []
@@ -251,13 +316,9 @@ def main():
         state["snapshots"].append(str(snapshot))
         # Ocena na ziarnach innych niż w treningu, co ocenę te same partie
         row = {"steps": steps, "phase": PHASES[state["phase"]]}
-        opponents = [("vs_random", ["random"]), ("vs_rules", ["rules"])]
-        if state["reference"]:
-            opponents.append(("vs_start", [state["reference"]]))
         if state["big_tables"]:
             row["phase"] = table_name
-            opponents += [(f"rules_{n}", ["rules"] * (n - 1)) for n in range(3, 7)]
-        for column, bots in opponents:
+        for column, bots in evaluation_matches(state):
             names = [str(snapshot), *bots]
             # Trening w tym czasie stoi, więc ocena może zająć te same rdzenie.
             wins, _ = play_match(names, args.eval_games, seed=500_000, processes=args.processes)
@@ -268,18 +329,11 @@ def main():
         state["minutes"] = minutes_before + (time.time() - start) / 60
         row["minutes"] = round(state["minutes"], 1)
 
-        # Najlepszy model: średnia z meczów z botem regułowym i modelem startowym
-        score = (row["vs_rules"] + row.get("vs_start", row["vs_rules"])) / 2
-        if state["big_tables"]:
-            score = big_table_score(row)
+        score = score_of(row, state)
         if score > state["best"]:
             state["best"] = score
             export_model(model, model_dir / "best.npz", sort_colors)
-        if state["phase"] in NEXT_PHASE_AT:
-            column, threshold = NEXT_PHASE_AT[state["phase"]]
-            if row[column] >= threshold:
-                # W lidze nie ma fazy z botem regułowym.
-                state["phase"] = 2 if state["league"] else state["phase"] + 1
+        state["phase"] = next_phase(row, state)
         env.set_opponents(opponents_for(state, args.rivals, args.hunter))
         if state["big_tables"]:
             table_name, tables = tables_for(state["minutes"], args.stage_minutes)
@@ -290,7 +344,7 @@ def main():
         (model_dir / "latest_tmp.zip").replace(model_dir / "latest.zip")
         (model_dir / "state.json").write_text(json.dumps(state, indent=1))
         with open(csv_path, "a", newline="") as file:
-            csv.DictWriter(file, FIELDS).writerow(row)
+            csv.DictWriter(file, columns, extrasaction="ignore").writerow(row)
         plot_progress(csv_path, run_dir / "progress.png")
         print(row, f"kroków/s: {speed:.0f}", flush=True)
     env.close()

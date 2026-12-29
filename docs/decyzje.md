@@ -12,6 +12,15 @@ Szablon:
 - Jak zmienić: <plik lub ustawienie>, <czy trzeba uczyć model od nowa>
 ```
 
+## D8. Etap 12: liga od zera, tylko stoły 3-6 osób (2026-12-29)
+
+- Decyzja: ta sama metoda co w D7, ale każda partia ma losowo 3, 4, 5 albo 6 graczy, po równo. Start od zera, bez stołu 2-osobowego i bez bota regułowego w treningu.
+- Dlaczego: obecny model 3-6 zaczynał z sieci 1 na 1, która znała tylko jedno miejsce przeciwnika, i do dziś atakuje prawie tylko następnego gracza. Gra 1 na 1 ma osobny model (D6), więc ten stół nie jest potrzebny.
+- Szybka ocena: jeden nowy model przeciw reszcie stołu złożonej z `najlepszy-3-6.npz` (kolumny `old_3` do `old_6`), dodatkowo z botami regułowymi. Koniec fazy z botem losowym: 80% wygranych przy 3 osobach.
+- Limit taki jak w etapie 9: najwyżej 4 podejścia, razem do 10 godzin.
+- Odrzucone możliwości: start z `etap7-a` (przeniósłby stary nawyk), stopniowe zwiększanie stołu (sieć znów zaczęłaby od jednego miejsca).
+- Jak zmienić: `--tables` w `src/wirus/rl/train.py` i `scripts/league.py`, trzeba uczyć od nowa.
+
 ## D7. Liga trzech sieci zamiast jednej (2026-12-28, etap 9)
 
 - Decyzja:

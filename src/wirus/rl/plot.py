@@ -22,7 +22,8 @@ def plot_progress(csv_path, png_path):
 
     figure, axis = plt.subplots(figsize=(9, 5))
     axis.plot(steps, [100 * float(r["vs_random"]) for r in rows], label="z botem losowym")
-    axis.plot(steps, [100 * float(r["vs_rules"]) for r in rows], label="z botem regułowym")
+    if rows[-1]["vs_rules"]:
+        axis.plot(steps, [100 * float(r["vs_rules"]) for r in rows], label="z botem regułowym")
     if rows[-1].get("vs_start"):
         values = [100 * float(r["vs_start"]) for r in rows]
         axis.plot(steps, values, label="z modelem do porównań")
@@ -31,6 +32,10 @@ def plot_progress(csv_path, png_path):
             values = [100 * float(r[f"rules_{n}"]) for r in rows]
             label = f"{n} graczy, reszta regułowi (równa gra: {100 / n:.0f}%)"
             axis.plot(steps, values, label=label)
+        if rows[-1].get(f"old_{n}"):
+            values = [100 * float(r[f"old_{n}"]) for r in rows]
+            label = f"{n} graczy, reszta to model do porównań"
+            axis.plot(steps, values, linestyle=":", label=label)
     axis.axhline(50, color="gray", linewidth=1, linestyle="--", label="równa gra 1 na 1 (50%)")
 
     # Pionowa kreska tam, gdzie zmieniła się faza curriculum

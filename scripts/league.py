@@ -5,6 +5,8 @@ Runda 2: sieci grają też między sobą. Trenują na zmianę po kawałku, żeby
          każda miała w puli świeże wersje pozostałych.
 
 Użycie: .venv/bin/python scripts/league.py etap9
+        .venv/bin/python scripts/league.py etap12 --tables 3 4 5 6 \\
+            --reference models/najlepszy-3-6.npz
 Po przerwaniu to samo polecenie kończy zaczęty kawałek i idzie dalej.
 """
 
@@ -66,8 +68,14 @@ def main():
     parser.add_argument("--turn-minutes", type=float, default=15)
     parser.add_argument("--eval-minutes", type=float, default=3)
     parser.add_argument("--eval-games", type=int, default=1000)
+    parser.add_argument("--reference", default="models/najlepszy.npz")
+    parser.add_argument("--tables", nargs="+", help="rozmiary stołu, domyślnie 1 na 1")
     args = parser.parse_args()
     eval_options = ["--eval-minutes", str(args.eval_minutes), "--eval-games", str(args.eval_games)]
+    # Podane drugi raz --reference zastępuje to domyślne z train().
+    eval_options += ["--reference", args.reference]
+    if args.tables:
+        eval_options += ["--tables", *args.tables]
 
     # Trening działa na kopii kodu, więc w trakcie można zmieniać src/.
     code = Path("runs") / f"{args.prefix}-liga" / "code"

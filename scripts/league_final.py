@@ -31,8 +31,12 @@ def main():
     parser.add_argument("--last-minutes", type=float, default=120)
     parser.add_argument("--eval-minutes", type=float, default=5)
     parser.add_argument("--eval-games", type=int, default=1000)
+    parser.add_argument("--reference", default="models/najlepszy.npz")
+    parser.add_argument("--tables", nargs="+", type=str, help="takie same jak w rundach 1 i 2")
     args = parser.parse_args()
     eval_options = ["--eval-minutes", str(args.eval_minutes), "--eval-games", str(args.eval_games)]
+    if args.tables:
+        eval_options += ["--tables", *args.tables]
     code = Path("runs") / f"{args.prefix}-final" / "code"
     if not code.exists():
         shutil.copytree("src", code)
@@ -55,6 +59,7 @@ def main():
         options = ["--rivals", *rivals, "--start-from", args.best, "--seed", "31", *big_rounds]
         options += ["--lr", str(lr), "--lr-end", str(lr_end)]
         options += ["--entropy", str(entropy), "--entropy-end", str(entropy_end)]
+        options += ["--reference", args.reference]
         train(code, final, target_minutes, options, eval_options)
 
     # train() pomija to, co już zrobione, więc kolejność działa też po wznowieniu.
