@@ -22,6 +22,7 @@ Pliki dla Claude'a, żeby nowa sesja albo sesja po streszczeniu kontekstu szybko
 | [architektura.md](architektura.md) | przed dodaniem modułu: co gdzie leży i co od czego zależy |
 | [silnik-przypadki.md](silnik-przypadki.md) | etap 2: zasady jako warunki i lista testów |
 | [rl-notatki.md](rl-notatki.md) | etapy 4-7: pułapki uczenia i sprawy do zaprojektowania |
+| [strategie.md](strategie.md) | jakie strategie odkrył bot 1 na 1, z liczbami i przykładami |
 | [raport.md](raport.md) | podsumowanie całego projektu dla Adriana |
 
 ## Utrzymanie

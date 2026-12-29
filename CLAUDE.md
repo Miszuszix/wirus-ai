@@ -5,7 +5,7 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-28.
 
-**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Etap 9: pierwsze podejście dało remis z obecnym modelem, wybór modelu czeka na Adriana. W toku: trening etapu 12 w tle i etap 10.**
+**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Etap 9: pierwsze podejście dało remis z obecnym modelem, wybór modelu czeka na Adriana. Etap 10 ukończony (`docs/strategie.md`). W toku: trening etapu 12 w tle, następny jest etap 11.**
 
 **Tryb: sygnał startu etapu 9 od Adriana 2026-12-28.**
 
@@ -469,7 +469,9 @@ Powód: w partii z człowiekiem (2026-12-28) model przegrał, nie kładąc ani j
 
 **Kolejność po etapie 9 (2026-12-29):** trening etapu 12 rusza w tle zaraz po etapie 9, a równolegle powstają etapy 10 i 11. [A]
 
-### Etap 10: jakie strategie odkrył bot
+### ✅ Etap 10: jakie strategie odkrył bot
+
+**Ukończony 2026-12-29 dla gry 1 na 1**, opis w `docs/strategie.md`: 6 strategii, każda z liczbami z co najmniej 5000 partii i przykładową partią. [S] Stoły 3-6 osób można opisać po etapie 12.
 
 Dla Adriana to najciekawsza część. [A] Zakres: [P]
 

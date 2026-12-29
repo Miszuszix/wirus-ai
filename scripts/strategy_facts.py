@@ -13,7 +13,7 @@ from collections import Counter
 
 from wirus.bots.arena import MAX_TURNS, make_bot, run_jobs
 from wirus.engine.body import IMMUNE, INFECTED, STERILE, VACCINATED, healthy_count, organ_state
-from wirus.engine.cards import MEDICAL_ERROR, THIEF
+from wirus.engine.cards import MEDICAL_ERROR, THIEF, WILD, organ_card
 from wirus.engine.game import Game
 from wirus.engine.moves import (
     DISCARD, DRAW, PLAY_ERROR, PLAY_ORGAN, PLAY_THIEF, PLAY_VACCINE, PLAY_VIRUS,
@@ -27,6 +27,13 @@ STATE_NAMES = {
 
 def yes_no(value):
     return "tak" if value else "nie"
+
+
+def can_immunize(move, mine):
+    """Czy ten ruch to druga szczepionka na mój organ."""
+    if move.kind != PLAY_VACCINE or move.targets[0][0] != ME:
+        return False
+    return organ_state(mine[move.targets[0][1]]) == VACCINATED
 
 
 def note_decision(stats, view, moves, move, turn):
@@ -47,6 +54,11 @@ def note_decision(stats, view, moves, move, turn):
         rate(f"kładzie organ | przeciwnik ma zdrowych: {their_healthy}", placed)
         if turn == 1:
             rate("kładzie organ | pierwsza tura", placed)
+    if any(can_immunize(option, mine) for option in moves):
+        rate("uodparnia swój organ, gdy może", can_immunize(move, mine))
+    if organ_card(WILD) in view.hand and mine[WILD] is None:
+        placed = move.kind == PLAY_ORGAN and move.cards == (organ_card(WILD),)
+        rate(f"kładzie organ wielokolorowy | ma zdrowych: {my_healthy}", placed)
     if move.kind == DISCARD:
         for size in (1, 2, 3):
             rate(f"odrzucając, wyrzuca kart: {size}", len(move.cards) == size)
