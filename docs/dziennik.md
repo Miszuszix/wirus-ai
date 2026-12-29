@@ -4,7 +4,9 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 
 ## Teraz
 
-- **Etap 9 w toku od 2026-12-28** (sygnał Adriana). Plan treningu: D7. Rundy 1 i 2 prowadzi `scripts/league.py etap9` (to samo polecenie wznawia), postęp jest w `runs/etap9-liga/log.txt` i `runs/etap9-*/progress.csv`. Rundy 1 i 2 skończone, runda 3 **wznowiona 2026-12-29 ok. 11:40** po przerwie nocnej, koniec ok. 15:30-16:00. Gdyby się urwała, to samo polecenie wznawia, w tle: `timeout --kill-after=5m 320m .venv/bin/python scripts/league_final.py etap9 etap9-liga-3 etap9-liga-2 etap9-liga-1 >> runs/etap9-final/liga.txt 2>&1`. Wykres dla niego: `runs/podglad/dane.py`, potem `data.json` do artefaktu 46e78594-72e9-4dc4-977d-2f2d5c43ada4, co 15 min. Potem: turniej ostatnich zapisów `etap9-final` i ocena po 10 000 partii na innych ziarnach.
+- **Etap 9: podejście 1 skończone 2026-12-29, wynik to praktycznie remis z `najlepszy.npz`** (sekcja "Etap 9", "Po rundzie 3"). Najlepszy zapis: `models/etap9-final/step0026411008.npz` (poza gitem!). Czeka na decyzję Adriana, czy ma zastąpić obecny. Do tego czasu `models/najlepszy.npz` bez zmian. Z limitu 10 h zostało ok. 1,5 h.
+- **Etap 12 w toku od 2026-12-29 15:34**, w tle: `timeout --kill-after=5m 330m .venv/bin/python scripts/league.py etap12 --tables 3 4 5 6 --reference models/najlepszy-3-6.npz --eval-minutes 5 >> runs/etap12-liga/log.txt 2>&1` (to samo polecenie wznawia). Rundy 1 i 2 to ok. 4,5 h, potem turniej i `scripts/league_final.py etap12 NAJLEPSZA INNE --tables 3 4 5 6 --reference models/najlepszy-3-6.npz` (ok. 4 h).
+- Równolegle: etap 10, potem 11.
 - Zrobione 2026-12-28: analiza pierwszej partii z człowiekiem i poprawka reguły wyboru w doradcy (D5).
 - Modele w gicie: `models/najlepszy.npz` = `models/etap5-c/step0024903680.npz` (2 graczy), `models/najlepszy-3-6.npz` = `models/etap7-a/step0022216704.npz` (3-6 graczy).
 - Drugie podejście do treningu 3-6 osób to teraz etap 12. Zgoda Adriana z 2026-12-29: puścić go w tle zaraz po etapie 9, a w tym czasie robić etapy 10 i 11. Kod jest gotowy (D8), krótka próba `proba12-*` przeszła. Start: `scripts/league.py etap12 --tables 3 4 5 6 --reference models/najlepszy-3-6.npz`. Co poprawić: patrz "Kogo atakuje model" niżej.
@@ -44,6 +46,24 @@ Najnowsze na górze. Tylko to, czego nie widać w `git log`: stan, następny kro
 - Do `najlepszy.npz` nadal trochę brakuje (47,5% średnio).
 - Do rundy 3 idzie `etap9-liga-3`. Różnica do `liga-2` jest w granicach błędu.
 - Runda 3: `scripts/league_final.py etap9 etap9-liga-3 etap9-liga-2 etap9-liga-1` (to samo polecenie wznawia), postęp w `runs/etap9-final/liga.txt`.
+
+**Po rundzie 3** (łowca 1, 45 min, łowca 2, 115 min; razem 29,4 mln kroków sieci końcowej). Łowca 1 skończył remisem z ofiarą (49,6%), łowca 2 wygrywał ok. 52% (szybkie oceny).
+
+- Wybór: 22 zapisy po 10 000 partii z `najlepszy.npz`. Do 22,5 mln kroków 49,6-50,6%, od 23,5 mln 51,0-51,9%. Wybrany `step0026411008` (51,9%, z góry wiadomo, że to zawyżone przez wybór).
+- Szybkie oceny pokazywały odwrotnie: 52-53% w środku i 48-49% na końcu. Stałe 1000 rozdań nie nadaje się do porównywania zapisów, potrzebne są duże mecze na innych ziarnach.
+- Ocena na nowych ziarnach, w nawiasie 95%:
+
+| Mecz | Nowy | `najlepszy.npz` | Partie |
+|---|---|---|---|
+| nowy z `najlepszy.npz` | **50,6%** (50,1-51,1) | | 40 000 |
+| z regułowym | 68,8% (68,4-69,3) | 70,4% (70,0-70,9) | 40 000 |
+| z losowym | 99,9% (99,8-99,9) | | 40 000 |
+| z regułowym trzymającym Błąd | 69,9% (69,0-70,8) | 69,0% (68,0-69,8) | 10 000 |
+| z tym drugim modelem, który trzyma Błąd | 82,2% (81,5-83,0) | 82,1% (81,3-82,8) | 10 000 |
+
+- Próg "dolna granica powyżej 50%" jest spełniony ledwo i tylko dzięki 40 000 partii. Przy zapisanych w planie 10 000 wynik 50,6% by go nie spełnił. Z regułowym nowy jest gorszy o 1,6 pkt proc. To mało, ale nie przypadek.
+- Styl (5000 partii ze sobą): 1,47 organu po 5 turach (obecny 1,03), organ, gdy można, 41% (34%), odrzucenia 43% ruchów (49%), Błąd czeka 4,8 tury (6,2). Nowy buduje trochę szybciej, ale to ten sam kierunek: im dłuższa nauka, tym więcej odrzucania.
+- Wniosek: dwie sieci uczone zupełnie inaczej (jedna z botem regułowym, druga bez) doszły do tej samej siły. Dłuższa nauka tą metodą raczej nie da już dużo.
 
 ## Partie z ludźmi
 
