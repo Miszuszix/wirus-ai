@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wirus! Doradca</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f5f2, #15181a);
+  --panel: light-dark(#ffffff, #1f2427);
+  --ink: light-dark(#191d1f, #eceff0);
+  --mute: light-dark(#5b6569, #a0abb0);
+  --line: light-dark(#d5dad7, #353c40);
+  --accent: light-dark(#0b6e63, #56cbb9);
+  --on-accent: light-dark(#ffffff, #0d2421);
+  --c0: #c8372d; --c1: #2f8a3d; --c2: #2a69b8; --c3: #e5b11c;
+  --c4: linear-gradient(115deg, #c8372d 0 25%, #e5b11c 25% 50%, #2f8a3d 50% 75%, #2a69b8 75%);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+main { max-width: 620px; margin: 0 auto; padding: 10px 10px 40px; }
+h1 { font-size: 1.35rem; margin: 6px 0 12px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+p { margin: 0 0 8px; }
+button, input { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; min-height: 44px; padding: 6px 12px; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .28; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.main { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 650; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.mute { color: var(--mute); font-size: .88rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > .grow { flex: 1; }
+
+/* Stół: jeden gracz to jeden wiersz, kolumny to kolory organów */
+.player { display: grid; grid-template-columns: 78px repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 8px; align-items: center; width: 100%; }
+.player.now { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+button.player { border: 3px solid var(--accent); text-align: left; }
+.who { overflow: hidden; line-height: 1.15; }
+.who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+.who span { font-size: .78rem; color: var(--mute); }
+.organ { height: 42px; min-height: 0; border-radius: 7px; border: 0; padding: 0 2px; display: flex; align-items: center; justify-content: center; font-size: .67rem; font-weight: 700; color: #fff; text-align: center; line-height: 1.05; overflow: hidden; }
+.organ.empty { border: 1px dashed var(--line); background: none; }
+.organ.target { outline: 3px solid var(--ink); outline-offset: 1px; animation: pulse 1.1s infinite alternate; }
+.organ.off { opacity: .35; }
+@keyframes pulse { to { outline-color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .organ.target { animation: none; } }
+.c0 { background: var(--c0); } .c1 { background: var(--c1); } .c2 { background: var(--c2); }
+.c3 { background: var(--c3); color: #231b00 !important; }
+.c4 { background: var(--c4); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 3px; border: 1px solid #fff; }
+.mark { background: rgba(0,0,0,.62); color: #fff; border-radius: 5px; padding: 3px; text-shadow: none; }
+
+/* Karty do klikania */
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.card { min-height: 46px; border: 0; border-radius: 8px; color: #fff; font-weight: 700; font-size: .82rem; padding: 2px; }
+.card.t { background: light-dark(#474f63, #56607a); font-size: .64rem; letter-spacing: -.01em; }
+.card.picked { outline: 3px solid var(--ink); outline-offset: 1px; }
+.hand .card { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+.move { width: 100%; text-align: left; display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: center; margin-top: 6px; }
+.move .win { font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.move small { display: block; color: var(--mute); }
+.move.best { border: 2px solid var(--accent); }
+.history { list-style: none; margin: 8px 0 0; padding: 0; }
+.history button { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.error { background: #a32018; color: #fff; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.why { white-space: pre-line; }
+label { display: block; margin-bottom: 8px; }
+input { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 6px 10px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+// Strona nie zna zasad gry. Serwer mówi, co wolno, a tutaj jest tylko klikanie.
+
+const KINDS = ["Organ", "Wirus", "Szczep."];
+const COLORS = ["czerwony", "zielony", "niebieski", "żółty", "wielokolorowy"];
+const COLORS_F = ["czerwona", "zielona", "niebieska", "żółta", "wielokolorowa"];
+const THERAPIES = ["Przeszczep", "Złodziej", "Epidemia", "Rękawica", "Błąd lek."];
+const app = document.getElementById("app");
+
+let state = null;      // ostatni stan z serwera
+let error = "";
+let picked = null;     // cudza tura: {card, options, step}
+let drawing = null;    // moja tura: {row, cards}, czekamy na dobrane karty
+let showAll = false;   // czy pokazać wszystkie ruchy
+let showHistory = false;
+let setup = null;      // formularz nowej partii
+let busy = false;
+
+// Mały pomocnik do budowania elementów. Tekst wstawiamy zawsze jako tekst.
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(options)) {
+    if (key === "class") node.className = value;
+    else if (key === "click") node.addEventListener("click", value);
+    else if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.flat().filter(child => child !== null && child !== ""));
+  return node;
+}
+
+function cardName(card) {
+  return card >= 15 ? THERAPIES[card - 15] : KINDS[Math.floor(card / 5)];
+}
+function cardLabel(card) {
+  if (card >= 15) return card === 19 ? "Błąd lekarski" : THERAPIES[card - 15];
+  if (card >= 10) return "Szczepionka " + COLORS_F[card - 10];
+  return `${KINDS[Math.floor(card / 5)]} ${COLORS[card % 5]}`;
+}
+function cardClass(card) { return "card " + (card >= 15 ? "t" : "c" + card % 5); }
+
+// --- Rozmowa z serwerem ---
+
+async function send(name, data = {}) {
+  if (busy) return;
+  busy = true;
+  error = "";
+  try {
+    const answer = await fetch("do/" + name, {
+      method: "POST", body: JSON.stringify({turn: state.turn, ...data}),
+    });
+    const body = await answer.json();
+    if (answer.ok) {
+      state = body;
+      resetChoice();
+      setup = null;
+      window.scrollTo(0, 0);
+    } else if ("conflict" in body) {
+      const text = `Po tej poprawce nie pasuje wpis nr ${body.conflict + 1}: ${body.error}.\n\n` +
+        "Usunąć ten wpis i wszystkie po nim? Anuluj niczego nie zmienia.";
+      busy = false;
+      if (confirm(text)) return await send(name, {...data, force: true});
+    } else {
+      error = body.error;
+      if (drawing) drawing.cards = [];
+      await refresh(true);
+    }
+  } catch {
+    error = "Brak połączenia z laptopem.";
+  } finally {
+    busy = false;
+  }
+  draw();
+}
+
+function resetChoice() { picked = null; drawing = null; showAll = false; }
+
+async function refresh(force = false) {
+  if (!force && state) {
+    const version = await (await fetch("version")).json();
+    if (version === state.version) return;
+  }
+  const fresh = await (await fetch("state")).json();
+  // Gdy zmieniła się partia (np. na drugim urządzeniu), zaczęty wybór przepada.
+  if (state && fresh.turn !== state.turn) { resetChoice(); setup = null; }
+  state = fresh;
+  draw();
+}
+
+setInterval(async () => {
+  if (busy) return;
+  try {
+    await refresh();
+    if (error === "Brak połączenia z laptopem.") { error = ""; draw(); }
+  } catch {
+    if (!error) { error = "Brak połączenia z laptopem."; draw(); }
+  }
+}, 1000);
+
+// --- Rysowanie ---
+
+function draw() {
+  if (!state) return;
+  const parts = [error ? el("div", {class: "error", role: "alert"}, error) : null];
+  if (state.screen === "setup" || setup) parts.push(...drawSetup());
+  else parts.push(...drawGame());
+  app.replaceChildren(...parts.filter(Boolean));
+}
+
+function cardGrid(allowed, onPick) {
+  const cards = [];
+  for (let card = 0; card < 20; card++) {
+    cards.push(el("button", {
+      class: cardClass(card) + (picked && picked.card === card ? " picked" : ""),
+      disabled: !allowed(card), "aria-label": cardLabel(card), "data-card": card,
+      click: () => onPick(card),
+    }, cardName(card)));
+  }
+  return el("div", {class: "cards"}, cards);
+}
+
+function handRow(cards) {
+  return el("div", {class: "row hand"}, cards.map(card =>
+    el("div", {class: cardClass(card), title: cardLabel(card)}, cardName(card))));
+}
+
+// Nowa partia albo poprawka danych z początku
+
+function drawSetup() {
+  if (!setup) setup = {count: 2, names: ["", "", "", "", ""], first: 0, hand: [], fix: false};
+  const currentNames = () => {
+    const list = ["Ty"];
+    for (let i = 0; i < setup.count - 1; i++) list.push(setup.names[i].trim() || `Gracz ${i + 2}`);
+    return list;
+  };
+  const names = currentNames();
+  if (setup.first >= setup.count) setup.first = 0;
+  const parts = [el("h1", {}, setup.fix ? "Popraw początek partii" : "Nowa partia")];
+  if (state.last && !setup.fix) {
+    parts.push(el("div", {class: "panel"},
+      el("p", {}, `Niedokończona: ${state.last.names.join(", ")}, wpisów: ${state.last.turns}`),
+      el("button", {class: "main", click: () => send("resume")}, "Wróć do niej")));
+  }
+  const choose = (value, label, now, set, extra = {}) => el("button", {
+    ...extra,
+    class: value === now ? "main" : "", "aria-pressed": String(value === now),
+    click: () => { set(value); draw(); },
+  }, label);
+  if (!setup.fix) {
+    parts.push(el("div", {class: "panel"}, el("h2", {}, "Ilu graczy?"),
+      el("div", {class: "row"}, [2, 3, 4, 5, 6].map(n =>
+        choose(n, String(n), setup.count, value => setup.count = value)))));
+  }
+  const inputs = [];
+  for (let i = 0; i < setup.count - 1; i++) {
+    inputs.push(el("input", {
+      value: setup.names[i], placeholder: `Gracz ${i + 2}`, maxLength: 20,
+      "aria-label": `Imię gracza ${i + 2}`,
+      // Bez rysowania od nowa: strona nie może uciec spod palca w trakcie pisania.
+      oninput: event => {
+        setup.names[i] = event.target.value;
+        document.querySelector(`[data-first="${i + 1}"]`).textContent = event.target.value.trim() || `Gracz ${i + 2}`;
+      },
+    }));
+  }
+  parts.push(el("div", {class: "panel"}, el("h2", {}, "Kto siedzi po kolei za Tobą?"),
+    el("div", {class: "row", style: "flex-direction:column;align-items:stretch"}, inputs)));
+  parts.push(el("div", {class: "panel"}, el("h2", {}, "Kto zaczyna?"),
+    el("div", {class: "row"}, names.map((name, i) =>
+      choose(i, name, setup.first, value => setup.first = value, {"data-first": i})))));
+  parts.push(el("div", {class: "panel"}, el("h2", {}, `Twoje 3 karty na start (${setup.hand.length}/3)`),
+    pickedCards(setup.hand),
+    cardGrid(() => setup.hand.length < 3, card => { setup.hand.push(card); draw(); })));
+  parts.push(el("div", {class: "row", style: "margin-top:12px"},
+    el("button", {
+      class: "main grow", disabled: setup.hand.length !== 3,
+      click: () => send("new", {names: currentNames(), first: setup.first, hand: setup.hand, fix_start: setup.fix}),
+    }, setup.fix ? "Zapisz poprawkę" : "Zacznij partię"),
+    setup.fix ? el("button", {click: () => { setup = null; draw(); }}, "Anuluj") : null));
+  return parts;
+}
+
+// Wybrane karty: kliknięcie usuwa kartę wybraną przez pomyłkę
+function pickedCards(cards) {
+  if (!cards.length) return null;
+  return el("div", {class: "row hand", style: "margin-bottom:10px"}, cards.map((card, i) =>
+    el("button", {
+      class: cardClass(card), "aria-label": "Usuń: " + cardLabel(card),
+      click: () => { cards.splice(i, 1); draw(); },
+    }, cardName(card) + " ✕")));
+}
+
+// Partia
+
+function drawGame() {
+  const parts = [];
+  if (state.editing !== null) {
+    parts.push(el("div", {class: "panel row"},
+      el("span", {class: "grow"}, `Poprawiasz wpis nr ${state.editing + 1}. Stół jest z tamtej chwili.`),
+      el("button", {click: () => send("undo")}, "Anuluj")));
+  }
+  parts.push(drawTable());
+  if (state.winner !== null) {
+    const who = state.winner === 0 ? "Wygrywasz!" : `Wygrywa ${state.names[state.winner]}.`;
+    parts.push(el("div", {class: "panel"}, el("h2", {}, "Koniec partii. " + who),
+      el("p", {class: "mute"}, "Partia jest zapisana. Pomyłkę w ostatnim ruchu możesz jeszcze cofnąć."),
+      el("button", {class: "main", click: () => send("close")}, "Nowa partia")));
+  } else {
+    parts.push(state.mine ? drawMyTurn() : drawOtherTurn());
+  }
+  parts.push(drawHistory());
+  return parts;
+}
+
+// Które miejsca na stole można teraz kliknąć
+function targets() {
+  if (!picked) return new Set();
+  // Przeszczep: dwa organy w dowolnej kolejności. Reszta: krok po kroku.
+  const found = picked.options.flatMap(o => picked.anyOrder ? o.steps : [o.steps[picked.step]]);
+  return new Set(found.filter(place => !picked.chosen.includes(place)));
+}
+
+function drawTable() {
+  const open = targets();
+  const rows = state.table.map((player, p) => {
+    const whole = open.has(String(p));  // Błąd lekarski: wskazuje się gracza
+    const organs = player.organs.map((organ, c) => {
+      const place = `${p}:${c}`;
+      const target = open.has(place);
+      if (!organ) return el("div", {class: "organ empty"});
+      const label = [ "", "WIRUS", "szczep.", "odporny" ][organ.state];
+      // Kropka: karta na organie ma inny kolor niż organ, więc co innego do niej pasuje.
+      const lying = organ.state === 3 || !organ.lying.length ? c : organ.lying[0] % 5;
+      const dot = lying !== c ? el("i", {class: "dot c" + lying, title: COLORS[lying]}) : null;
+      const text = label ? el("span", {class: "mark"}, label, dot) : "";
+      const name = `${COLORS[c]} organ, ${state.names[p]}`;
+      const css = `organ c${c}` + (target ? " target" : picked && !whole ? " off" : "");
+      return target
+        ? el("button", {class: css, "aria-label": name, "data-place": place, click: () => pickPlace(place)}, text)
+        : el("div", {class: css, title: name}, text);
+    });
+    const who = el("div", {class: "who"}, el("b", {}, state.names[p]),
+      el("span", {}, `zdrowe ${player.healthy}`, player.cards === 3 ? "" : `, kart ${player.cards}`));
+    const css = "player" + (p === state.current && state.winner === null ? " now" : "");
+    return whole
+      ? el("button", {class: css, "data-place": String(p), click: () => pickPlace(String(p))}, who, organs)
+      : el("div", {class: css}, who, organs);
+  });
+  return el("section", {class: "panel", style: "padding:6px", "aria-label": "Stół"}, rows,
+    el("div", {class: "mute", style: "padding:4px 6px"}, `Talia ${state.deck}, stos ${state.discard}`));
+}
+
+// Cudza tura: karta, potem cel na stole
+
+function drawOtherTurn() {
+  const name = state.names[state.current];
+  if (picked) return drawPicking(name);
+  const box = el("section", {class: "panel"}, el("h2", {}, `${name}: co robi?`),
+    el("div", {class: "row", style: "margin-bottom:12px"}, el("span", {}, "Odrzuca:"),
+      [1, 2, 3].map(count => el("button", {
+        class: "grow", "data-discard": count,
+        disabled: count > state.table[state.current].cards,
+        click: () => send("event", {event: {type: "hidden", count}}),
+      }, count === 1 ? "1 kartę" : `${count} karty`))),
+    el("p", {}, "Zagrywa:"),
+    cardGrid(card => state.cards[card].moves.length > 0 || state.cards[card].no_effect, pickCard),
+    el("p", {class: "mute", style: "margin:12px 0 4px"}, "Twoja ręka:"), handRow(state.hand));
+  return box;
+}
+
+function pickCard(card) {
+  const {moves, no_effect} = state.cards[card];
+  if (!moves.length) return send("event", {event: {type: "no_effect", card}});
+  picked = {card, options: moves, step: 0, chosen: [], anyOrder: card === 15, noEffect: no_effect};
+  error = "";
+  if (moves.length === 1 && !no_effect) return finishPick();
+  draw();
+}
+
+function finishPick() {
+  send("event", {event: {type: "play", move: picked.options[0].move}});
+}
+
+function pickPlace(place) {
+  picked.options = picked.options.filter(o =>
+    picked.anyOrder ? o.steps.includes(place) : o.steps[picked.step] === place);
+  picked.step += 1;
+  if (place !== "zostaje") picked.chosen.push(place);
+  if (picked.options.length === 1) return finishPick();
+  draw();
+}
+
+function drawPicking(name) {
+  const organWord = picked.anyOrder ? (picked.step ? "drugi organ do zamiany" : "pierwszy organ do zamiany")
+    : picked.card === 19 ? "gracza, z którym się zamienia"
+    : picked.card === 17 ? "dokąd idzie " + virusName(picked.step) : "organ";
+  const single = picked.options.length === 1;
+  return el("section", {class: "panel"},
+    el("h2", {}, `${name}: ${cardLabel(picked.card)}`),
+    single ? null : el("p", {}, `Wskaż na stole: ${organWord}.`),
+    el("div", {class: "row"},
+      single ? el("button", {class: "main", click: finishPick}, "Zmieniła coś na stole") : null,
+      targets().has("zostaje") ? el("button", {"data-place": "zostaje", click: () => pickPlace("zostaje")}, "Ten wirus zostaje") : null,
+      picked.noEffect && picked.step === 0
+        ? el("button", {"data-noeffect": "1", click: () => send("event", {event: {type: "no_effect", card: picked.card}})}, "Nic się nie zmieniło")
+        : null,
+      el("button", {click: () => { picked = null; draw(); }}, "Inna karta")));
+}
+
+// Epidemia: o którego wirusa teraz pytamy
+function virusName(step) {
+  const sick = state.table[state.current].organs
+    .map((organ, color) => ({organ, color}))
+    .filter(({organ}) => organ && organ.state === 1);
+  const {organ, color} = sick[step];
+  return `wirus ${COLORS[organ.lying[0] % 5]} z organu: ${COLORS[color]}`;
+}
+
+// Moja tura: rada, potem dobrane karty
+
+function drawMyTurn() {
+  const {moves, ready, why} = state.mine;
+  if (!drawing && moves.length === 1) drawing = {row: moves[0], cards: []};
+  if (drawing) return drawDrawing(moves.length > 1);
+  const box = el("section", {class: "panel"}, el("h2", {}, "Twój ruch"), handRow(state.hand));
+  const hasStats = ready && moves[0].stats;
+  if (!ready) box.append(el("p", {style: "margin-top:10px", role: "status"}, "Liczę symulacje, zwykle ok. 8 sekund…"));
+  else if (!hasStats) box.append(el("p", {style: "margin-top:10px"}, "Porady nie udało się policzyć, ale ruch możesz zapisać."));
+  const visible = showAll ? moves : hasStats ? moves.slice(0, 4) : [];
+  if (hasStats) box.append(el("p", {class: "mute", style: "margin:10px 0 0"}, "Kliknij ruch, który zagrałeś."));
+  if (hasStats && moves.some(row => row.stats.win > moves[0].stats.win)) {
+    box.append(el("p", {class: "mute", style: "margin:4px 0 0"},
+      "Nr 1 nie ma najwyższego procentu, ale różnica mieści się w błędzie, a sieć woli ten ruch."));
+  }
+  visible.forEach((row, i) => box.append(moveButton(row, i, hasStats)));
+  if (!showAll && moves.length > visible.length) {
+    box.append(el("button", {style: "margin-top:8px", click: () => { showAll = true; draw(); }},
+      `Wszystkie ruchy (${moves.length})`));
+  }
+  if (hasStats) {
+    box.append(el("details", {class: "mute", style: "margin-top:12px"},
+      el("summary", {}, "Dlaczego ten ruch i co znaczą liczby"),
+      el("p", {class: "why"}, why),
+      el("p", {}, "Duży procent to szansa wygranej z symulacji, w nawiasie jej niepewność. " +
+        "Sieć: jak chętnie zagrałaby to sama sieć. Zdrowe: średnio zdrowych organów po 3 kolejkach, " +
+        "Twoich i najlepszego przeciwnika. Zepsute: jak często do Twojej następnej tury ubywa Ci zdrowych organów.")));
+  }
+  return box;
+}
+
+const percent = share => Math.round(100 * share) + "%";
+
+function moveButton(row, index, hasStats) {
+  const s = row.stats;
+  const details = s ? `(${percent(s.low)}-${percent(s.high)}) · sieć ${percent(s.network)} · zdrowe ` +
+    `${s.my_healthy.toFixed(1)} / ${s.other_healthy.toFixed(1)} · zepsute ${percent(s.spoiled)}` : "";
+  return el("button", {
+    class: "move" + (index === 0 && hasStats ? " best" : ""), "data-move": JSON.stringify(row.move),
+    click: () => startDrawing(row),
+  }, el("span", {class: "win"}, s ? percent(s.win) : ""),
+    el("span", {}, `${index + 1}. ${row.text}`, el("small", {}, details)));
+}
+
+function startDrawing(row) {
+  drawing = {row, cards: []};
+  if (row.draw === 0) return finishDrawing();
+  draw();
+}
+
+function finishDrawing() {
+  send("event", {event: {type: "play", move: drawing.row.move, drawn: drawing.cards}});
+}
+
+function drawDrawing(canGoBack) {
+  const {row, cards} = drawing;
+  if (row.draw === 0) {  // nie ma skąd dobrać
+    return el("section", {class: "panel"}, el("p", {}, row.text), el("button", {class: "main", click: finishDrawing}, "Dalej"));
+  }
+  return el("section", {class: "panel"}, el("h2", {}, `Jakie karty dobierasz? (${cards.length}/${row.draw})`),
+    el("p", {class: "mute"}, row.text), pickedCards(cards),
+    cardGrid(() => cards.length < row.draw, card => {
+      cards.push(card);
+      if (cards.length === row.draw) finishDrawing(); else draw();
+    }),
+    canGoBack ? el("button", {style: "margin-top:10px", click: () => { drawing = null; draw(); }}, "Inny ruch") : null);
+}
+
+// Lista wpisów i cofanie
+
+function drawHistory() {
+  const count = state.history.length;
+  const box = el("section", {class: "panel"});
+  if (count) {
+    const last = state.history[count - 1];
+    box.append(el("p", {class: "mute"}, `Ostatnio ${state.names[last.player]}: ${last.text}`));
+  }
+  box.append(el("div", {class: "row"},
+    el("button", {class: "grow", disabled: !count || state.editing !== null, "data-undo": "1", click: () => send("undo")}, "Cofnij ostatni"),
+    el("button", {class: "grow", click: () => { showHistory = !showHistory; draw(); }}, showHistory ? "Ukryj wpisy" : "Popraw starszy wpis")));
+  if (showHistory) {
+    const list = el("ul", {class: "history"});
+    for (let i = count - 1; i >= 0; i--) {
+      const entry = state.history[i];
+      list.append(el("li", {}, el("button", {"data-entry": i, click: () => { showHistory = false; send("edit", {index: i}); }},
+        `${i + 1}. ${state.names[entry.player]}: ${entry.text}`)));
+    }
+    list.append(el("li", {}, el("button", {click: fixStart}, "Początek: imiona, kto zaczynał, Twoje pierwsze karty")));
+    box.append(list, el("button", {style: "margin-top:12px", click: () => {
+      if (confirm("Zamknąć tę partię? Zostanie zapisana i będzie można do niej wrócić.")) send("close");
+    }}, "Zamknij partię"));
+  }
+  return box;
+}
+
+function fixStart() {
+  const names = state.names.slice(1);
+  while (names.length < 5) names.push("");
+  setup = {count: state.names.length, names, first: state.start.first, hand: [...state.start.hand], fix: true};
+  showHistory = false;
+  draw();
+}
+
+refresh(true).catch(() => { app.textContent = "Brak połączenia z laptopem. Odśwież stronę."; });
+</script>
+</body>
+</html>

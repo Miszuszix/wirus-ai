@@ -5,7 +5,7 @@ Cel końcowy: doradca przy stole, który z 3 kart na ręce wskazuje najlepszy ru
 
 Ten plik jest źródłem prawdy o projekcie. Stan na 2026-12-28.
 
-**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Etap 9: pierwsze podejście dało remis z obecnym modelem, wybór modelu czeka na Adriana. Etap 10 ukończony (`docs/strategie.md`). W toku: trening etapu 12 w tle, następny jest etap 11.**
+**Aktualny etap: 0-8 ukończone, gra i doradca działają dla 2-6 graczy (podsumowanie: `docs/raport.md`). Etap 9: pierwsze podejście dało remis z obecnym modelem, wybór modelu czeka na Adriana. Etap 10 ukończony (`docs/strategie.md`). Etap 11 ukończony (`wirus.web.server`). W toku: trening etapu 12 w tle.**
 
 **Tryb: sygnał startu etapu 9 od Adriana 2026-12-28.**
 
@@ -482,7 +482,9 @@ Dla Adriana to najciekawsza część. [A] Zakres: [P]
 
 **Gotowe, gdy** w `docs/` jest opis odkrytych strategii prostym językiem, a każda ma liczby z co najmniej 5000 partii i przykład.
 
-### Etap 11: proste GUI do doradcy
+### ✅ Etap 11: proste GUI do doradcy
+
+**Ukończony 2026-12-29** jako strona otwierana na laptopie i telefonie (wybór Adriana) [A]: `uv run python -m wirus.web.server`. Losowa partia 6-osobowa (722 wpisy) wprowadzona w przeglądarce samymi kliknięciami zgadza się z silnikiem po każdym wpisie, ruch przeciwnika to najwyżej 3 kliknięcia (Epidemia może wymagać więcej). [S] Na prawdziwym telefonie sprawdzi Adrian, bo wymaga to otwarcia zapory.
 
 Po skończeniu modelu. [A] Powód: wpisywanie skrótów i ruchów co turę jest męczące już 1 na 1, a przy 6 osobach byłoby jeszcze gorzej. [A] Zakres: [P]
 

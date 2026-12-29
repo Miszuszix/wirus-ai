@@ -7,7 +7,30 @@ AI uczące się grać w grę karcianą Wirus! metodą PPO. Działa dla 2-6 gracz
 
 Wszystkie polecenia uruchamia się w katalogu projektu. Pierwsze uruchomienie po sklonowaniu: `uv sync`.
 
-## Doradca przy stole
+## Doradca przy stole: strona (laptop i telefon)
+
+```bash
+uv run python -m wirus.web.server
+```
+
+Program wypisze dwa adresy: na laptop i na telefon. Laptop musi być włączony, bo to on liczy. Kod w adresie jest zawsze ten sam, więc stronę można dodać w telefonie do zakładek.
+
+**Telefon:** musi być w tej samej sieci Wi-Fi. Zapora laptopa domyślnie blokuje takie połączenia, więc raz trzeba ją otworzyć dla tego programu (`wlo1` to karta Wi-Fi):
+
+```bash
+sudo ufw allow in on wlo1 to any port 8000 proto tcp
+```
+
+Gdy Wi-Fi nie pozwala urządzeniom się widzieć (np. sieć dla gości), połącz laptopa z hotspotem telefonu i uruchom program od nowa.
+
+- **Ruch innego gracza:** kliknij kartę, a potem podświetlony cel na stole. Odrzucenie to jedno kliknięcie w liczbę kart.
+- **Twój ruch:** kliknij na liście to, co zagrałeś, potem dobrane karty.
+- **Pomyłka:** "Cofnij ostatni" albo "Popraw starszy wpis". Po poprawce późniejsze ruchy przeliczają się same.
+- Każda partia zapisuje się w `runs/partie/`, a niedokończoną można wznowić.
+
+Opcje: `--seconds 10` (dłuższe liczenie), `--only-laptop` (bez dostępu z telefonu), `--port 8001`.
+
+## Doradca w terminalu
 
 ```bash
 uv run python -m wirus.cli.advise

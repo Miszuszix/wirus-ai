@@ -12,6 +12,15 @@ Szablon:
 - Jak zmienić: <plik lub ustawienie>, <czy trzeba uczyć model od nowa>
 ```
 
+## D9. Doradca jako strona (2026-12-29, etap 11)
+
+- Decyzja: strona zamiast okna wybrał Adrian. Serwer to `http.server` z Pythona, strona to jeden plik HTML, bez nowych zależności.
+- Partia to lista wpisów. Stan stołu zawsze powstaje przez odtworzenie ich w `TableTracker`, więc poprawienie starego wpisu przelicza resztę. Gdy późniejszy wpis przestaje pasować, strona pyta, czy usunąć go i wszystko po nim.
+- Strona nie zna zasad: dostaje od serwera listę dozwolonych ruchów i miejsc do kliknięcia.
+- Adres ma 4-cyfrowy kod (`runs/partie/kod.txt`), żeby ktoś w tej samej sieci nie obejrzał ręki. To ochrona przed ciekawskimi przy stole, a nie prawdziwe zabezpieczenie: połączenie jest nieszyfrowane.
+- Do każdego własnego ruchu zapisuje się rada i szansa wygranej, do późniejszej analizy partii z ludźmi.
+- Jak zmienić: `src/wirus/web/`, model bez zmian.
+
 ## D8. Etap 12: liga od zera, tylko stoły 3-6 osób (2026-12-29)
 
 - Decyzja: ta sama metoda co w D7, ale każda partia ma losowo 3, 4, 5 albo 6 graczy, po równo. Start od zera, bez stołu 2-osobowego i bez bota regułowego w treningu.
